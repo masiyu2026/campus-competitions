@@ -87,6 +87,22 @@ def pick(patterns, text, limit=3):
     return found
 
 
+# —— 质量门槛：低于此长度的正文视为动态渲染/PDF壳/空壳页，整条不入库 ——
+MIN_BODY_LEN = 200
+# —— 有效原句标准：必须是成句的摘录（≥8字），排除"全国大学生""本科"这类零散词 ——
+MIN_QUOTE_LEN = 8
+MIN_QUOTES = 2
+
+
+def is_real_quote(s):
+    s = (s or "").strip()
+    return len(s) >= MIN_QUOTE_LEN
+
+
+def count_quotes(rules_bits):
+    return sum(1 for x in rules_bits if is_real_quote(x))
+
+
 def try_parse_datetime(deadline_text):
     """尽力把截止表述解析成 ISO 时刻；只有解析到完整年月日才返回，否则 None（避免编造）。"""
     if not deadline_text:
@@ -112,6 +128,9 @@ def try_parse_datetime(deadline_text):
 
 def extract_record(src, html):
     text = html_to_text(html)
+    # 正文过短 → 动态渲染/PDF壳/空壳页，整条不入库（宁缺毋滥）
+    if len(text) < MIN_BODY_LEN:
+        return None
     is_pdf_like = ("<embed" in html.lower() or ".pdf" in html.lower()) and len(text) < 400
     name = src.get("name") or ""
     if not name:
@@ -125,9 +144,14 @@ def extract_record(src, html):
         ("学校范围", [SCOPE_RE]), ("学历年级", [GRADED_RE]), ("报名方式", [REG_METHOD_RE]),
     ]:
         for line in pick(pats, text, 2):
-            rules_bits.append(line)
-    rules = name + "\n" + "\n".join(dict.fromkeys(rules_bits)) if rules_bits else name
-    verified = bool(dls) and bool(rules_bits) and not is_pdf_like
+            if is_real_quote(line):  # 只保留成句摘录，丢弃零散关键词
+                rules_bits.append(line)
+    rules_bits = list(dict.fromkeys(rules_bits))
+    # 有效原句不足 → 视为无法可靠提取，整条不入库
+    if count_quotes(rules_bits) < MIN_QUOTES:
+        return None
+    rules = name + "\n" + "\n".join(rules_bits)
+    verified = bool(dls) and not is_pdf_like
     return {
         "name": name, "edition": "", "organizer": src.get("organizer", ""),
         "deadlineText": deadline_text, "deadlineAt": try_parse_datetime(deadline_text),
@@ -144,20 +168,22 @@ def content_sig(rec):
 
 def merge_records(existing, new_recs):
     by_url = {r.get("url"): r for r in existing if r.get("url")}
-    added = updated = unchanged = 0
+    added = updated = unchanged = skipped = 0
     for nr in new_recs:
-        if not nr.get("url") or not nr.get("name"):
-            continue  # 无官方链接 / 无名 → 不入库
+        if not nr or not nr.get("url") or not nr.get("name"):
+            continue  # 提取失败 / 无官方链接 / 无名 → 不入库
         old = by_url.get(nr["url"])
         if not old:
             existing.append(nr); by_url[nr["url"]] = nr; added += 1
+        elif old.get("verified"):
+            skipped += 1  # 已有的是人工核实记录，绝不用自动抓取结果覆盖（无论新记录质量高低）
         elif content_sig(old) != content_sig(nr):
             # 仅当截止/规则变化才覆盖，并刷新核对日期
             nr["checkedAt"] = now_iso()
             existing[existing.index(old)] = nr; by_url[nr["url"]] = nr; updated += 1
         else:
             unchanged += 1
-    return added, updated, unchanged
+    return added, updated, unchanged, skipped
 
 
 def main():
@@ -169,10 +195,14 @@ def main():
     for src in sources:
         try:
             html = fetch_text(src["url"])
-            new_recs.append(extract_record(src, html))
+            rec = extract_record(src, html)
+            if rec:
+                new_recs.append(rec)
+            else:
+                failed.append("%s：正文过短或原句不足，未入库" % src.get("url"))
         except Exception as e:
             failed.append("%s：%s" % (src.get("url"), e))
-    added, updated, unchanged = merge_records(existing, new_recs)
+    added, updated, unchanged, skipped = merge_records(existing, new_recs)
     out = {"generatedAt": now_iso(),
            "note": "GitHub Actions 自动抓取；提取不到/正文为PDF/来源冲突 → verified:false（待核实）；无官方链接不入库；抓取失败保留旧记录。",
            "records": existing}
@@ -180,7 +210,7 @@ def main():
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
     os.replace(tmp, OUTPUT)  # 原子写入：成功才落盘，失败不动旧文件
-    print("抓取完成：新增%d 更新%d 无变化%d 失败%d" % (added, updated, unchanged, len(failed)))
+    print("抓取完成：新增%d 更新%d 无变化%d 跳过保护%d 未入库/失败%d" % (added, updated, unchanged, skipped, len(failed)))
     for x in failed:
         print("  失败保留旧数据：", x)
     if added or updated:
