@@ -1,0 +1,3528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园竞赛筛选器</title>
+<style>
+/* SECTION: base */
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --ink:#12233d; --ink-2:#1b3a6b; --ink-3:#4d617e;
+  --line:#dde3ec; --line-2:#eef1f6; --bg:#f5f7fa; --card:#ffffff;
+  --ok:#1f7a4d; --ok-bg:#e7f6ee;
+  --gap:#a85d15; --gap-bg:#fdf0e0;
+  --ask:#5b5470; --ask-bg:#edebf4;
+  --na:#8b95a6; --na-bg:#f1f3f6;
+  --radius:12px;
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%}
+h1,h2,h3,h4{margin:0;color:var(--ink-2);line-height:1.35;font-weight:700}
+h1{font-size:clamp(22px,4.6vw,30px)}
+h2{font-size:clamp(17px,3.4vw,21px)}
+h3{font-size:16px}
+p{margin:0}
+button{font-family:inherit;font-size:15px;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:16px;color:var(--ink)}
+.wrap{max-width:1140px;margin:0 auto;padding:18px 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.muted{color:var(--ink-3);font-size:13px}
+.tiny{font-size:12px}
+.rule{height:1px;background:var(--line-2);margin:14px 0}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grow{flex:1 1 220px;min-width:0}
+.spacer{flex:1 1 auto}
+
+/* SECTION: header */
+.top{border-bottom:2px solid var(--ink-2);padding-bottom:14px;margin-bottom:18px}
+.top .sub{margin-top:6px;color:var(--ink-3);font-size:15px;max-width:72ch}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.brand .mark{width:30px;height:30px;border-radius:8px;background:var(--ink-2);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:0 0 auto}
+.brand .name{font-size:13px;letter-spacing:.06em;color:var(--ink-3)}
+
+/* SECTION: buttons */
+.btn{border:1px solid var(--ink-2);background:#fff;color:var(--ink-2);padding:11px 16px;border-radius:9px;min-height:44px;font-weight:600}
+.btn:hover:not(:disabled){background:#f0f4fa}
+.btn.primary{background:var(--ink-2);color:#fff}
+.btn.primary:hover:not(:disabled){background:#16305a}
+.btn.ghost{border-color:var(--line);color:var(--ink-3);font-weight:500}
+.btn.sm{padding:7px 12px;min-height:36px;font-size:13px;border-radius:7px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.link{border:none;background:none;color:var(--ink-3);text-decoration:underline;padding:6px 4px;min-height:34px;font-weight:500}
+
+/* SECTION: inputs */
+label.fld{display:block;margin-bottom:6px;font-weight:600;font-size:14px;color:var(--ink-2)}
+input[type=text],input[type=number],textarea{width:100%;border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px 12px}
+textarea{min-height:150px;resize:vertical;line-height:1.6}
+input:focus,textarea:focus{outline:2px solid #b9cbe4;border-color:var(--ink-2)}
+.err{color:#a1341f;font-size:13px;margin-top:5px;font-weight:600}
+.hint{color:var(--ink-3);font-size:13px;margin-top:5px}
+
+/* SECTION: competition input cards */
+.comp{position:relative}
+.comp .idx{position:absolute;top:-9px;left:14px;background:var(--ink-2);color:#fff;font-size:12px;padding:2px 9px;border-radius:20px}
+.comp .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.comp .status{font-size:12px;padding:3px 9px;border-radius:20px;background:var(--na-bg);color:var(--na);white-space:nowrap}
+.comp .status.ok{background:var(--ok-bg);color:var(--ok)}
+.comp .status.busy{background:var(--ask-bg);color:var(--ask)}
+.comp .status.bad{background:var(--gap-bg);color:var(--gap)}
+
+/* SECTION: form */
+.q{border:1px solid var(--line);border-radius:10px;padding:13px 14px;background:#fff}
+.q .qt{font-weight:600;color:var(--ink-2);margin-bottom:9px}
+.q .opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1px solid var(--line);border-radius:8px;padding:9px 13px;min-height:44px;background:#fff;color:var(--ink)}
+.opt.on{border-color:var(--ink-2);background:var(--ink-2);color:#fff;font-weight:600}
+.q .src{margin-top:8px;color:var(--ink-3);font-size:12px}
+
+/* SECTION: badges */
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
+.badge .dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.b-ok{background:var(--ok-bg);color:var(--ok)}
+.b-gap{background:var(--gap-bg);color:var(--gap)}
+.b-ask{background:var(--ask-bg);color:var(--ask)}
+.b-na{background:var(--na-bg);color:var(--na)}
+.tag{display:inline-block;padding:1px 7px;border-radius:5px;font-size:11px;font-weight:700;border:1px solid var(--line);color:var(--ink-3);background:#fafbfd}
+.tag.hard{color:#a1341f;border-color:#e8c6bd;background:#fdf4f2}
+.tag.pref{color:#1f5f8b;border-color:#c6dced;background:#f1f7fc}
+.tag.verify{color:var(--ask);border-color:#d6d1e2;background:var(--ask-bg)}
+.tag.demo{color:#7a4b12;border-color:#e8cf9f;background:#fdf6e8}
+
+/* SECTION: verdict */
+.verdict{border-left:4px solid var(--line);padding:10px 0 10px 12px}
+.verdict.ok{border-left-color:var(--ok)}
+.verdict.gap{border-left-color:var(--gap)}
+.verdict.ask{border-left-color:var(--ask)}
+.verdict .vtxt{font-weight:700;font-size:15px;margin-top:4px;color:var(--ink)}
+.verdict .vnext{margin-top:7px;font-size:13px;color:var(--ink-3);padding-left:18px}
+.verdict .vnext li{margin-bottom:3px}
+
+/* SECTION: glance (结果速览) */
+.glance{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:12px}
+.glance .g-title{background:#f7f9fc;color:var(--ink-3);font-size:13px;font-weight:700;padding:8px 12px;border-bottom:1px solid var(--line)}
+.glance .g-row{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);background:#fff}
+.glance .g-row:last-child{border-bottom:none}
+.glance .g-name{font-weight:700;color:var(--ink);cursor:pointer;text-decoration:underline;text-underline-offset:2px;word-break:break-word}
+.glance .g-name:hover{color:var(--ink-2)}
+.glance .g-sum{color:var(--ink-3);font-size:13px;word-break:break-word}
+.glance .g-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.glance .g-row.g-changed{background:var(--ok-bg);transition:background .4s ease}
+.glance .g-tag{font-size:11px;font-weight:700;color:var(--gap);background:var(--gap-bg);border:1px solid #f0d9be;border-radius:12px;padding:1px 8px;white-space:nowrap}
+.glance .back-link{display:inline-block;margin-top:8px;font-size:13px;color:var(--ink-2);cursor:pointer;font-weight:700}
+.glance .back-link:hover{text-decoration:underline}
+.glance .g-stats{padding:8px 12px;background:#f7f9fc;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-2);font-weight:600;word-break:break-word}
+.mcard .detail-toggle{border:none;background:none;color:var(--ink-2);cursor:pointer;font-size:13px;font-weight:700;padding:6px 2px;min-height:36px;text-align:left}
+.mcard .detail-toggle:hover{text-decoration:underline}
+.mcard .mdetail{display:none;border-top:1px solid var(--line);margin-top:2px;padding-top:8px;font-size:12.5px;color:var(--ink-3)}
+.mcard .mdetail.show{display:block}
+.mcard .mdetail .dl-row{margin:2px 0;word-break:break-word}
+.mcard .mdetail .dl-row b{color:var(--ink-2);font-weight:600}
+.mcard .mdetail .dl-quote{background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;color:var(--ink);font-size:12.5px;line-height:1.55;word-break:break-word}
+.official-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ink-2);background:#fff;color:var(--ink-2);border-radius:8px;padding:8px 13px;min-height:38px;font-size:13px;font-weight:600;text-decoration:none;margin-top:6px}
+.official-btn:hover{background:#f0f4fa}
+.official-btn.todo{border-color:var(--line);color:var(--ink-3);cursor:default}
+.cd-urgent{color:#a1341f;font-weight:700}
+.cd-normal{color:var(--ink-3)}
+.btn.filter-on{background:var(--ink-2);color:#fff;border-color:var(--ink-2)}
+/* 步骤条 */
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.step{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--ink-3);border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px}
+.step i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#e6ebf3;color:var(--ink-3);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.step.cur{background:var(--ink-2);color:#fff;border-color:var(--ink-2)}
+.step.cur i{background:#fff;color:var(--ink-2)}
+.step.done{border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+.step.done i{background:var(--ok);color:#fff}
+/* 药丸筛选 */
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--line);background:#fafbfd;color:var(--ink-2);border-radius:20px;padding:8px 16px;font-size:13px;font-weight:600;min-height:40px}
+.pill:hover:not(.on){background:#eef2f9}
+.pill.on{background:var(--ink-2);color:#fff;border-color:var(--ink-2)}
+/* 主按钮区 */
+.main-cta{margin-top:16px}
+.btn-hero{display:block;width:100%;padding:15px 20px;font-size:17px;border-radius:12px;box-shadow:0 4px 14px rgba(27,58,107,.22)}
+.sub-actions{display:flex;justify-content:center;gap:18px;margin-top:10px;flex-wrap:wrap}
+.sub-actions .btn{border:none;background:none;color:var(--ink-3);font-size:14px;min-height:38px;padding:6px 8px;text-decoration:underline;text-underline-offset:3px}
+/* 卡片层次 */
+.card{box-shadow:0 1px 4px rgba(18,35,61,.06)}
+.mcard{box-shadow:0 1px 4px rgba(18,35,61,.06);padding:16px}
+.mcard .mtitle h3{font-size:clamp(16px,4vw,18px);font-weight:800;color:var(--ink)}
+.mcard .rowmeta{flex-direction:column;gap:5px}
+.fav-star{min-width:78px;transition:transform .12s ease}
+.fav-star.pop{animation:favpop .3s ease}
+@keyframes favpop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stepper{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.stepper .step-btn{width:42px;border:none;background:#f0f4fa;color:var(--ink-2);font-size:20px;font-weight:700;line-height:1}
+.stepper .step-btn:hover:not(:disabled){background:#e2e9f4}
+.stepper .step-btn:disabled{opacity:.35;cursor:not-allowed}
+.stepper input{width:72px;border:none;border-left:1px solid var(--line);border-right:1px solid var(--line);text-align:center;font-size:16px}
+.stepper input:disabled{background:#f5f7fa;color:var(--ink-3)}
+.g-filters{display:flex;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);background:#fff;flex-wrap:wrap}
+.g-chip{border:1px solid var(--line);background:#fafbfd;color:var(--ink-2);border-radius:20px;padding:5px 14px;font-size:13px;font-weight:600;min-height:34px}
+.g-chip.on{background:var(--ink-2);color:#fff;border-color:var(--ink-2)}
+.g-empty{padding:14px 12px;color:var(--ink-3);font-size:13px;background:#fff;border-bottom:1px solid var(--line)}
+.lack-tag{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--gap);border-radius:5px;padding:1px 7px;margin-right:6px;vertical-align:middle}
+.me-modal{max-width:600px;width:100%;max-height:88vh;overflow:auto}
+.me-sec{border:1px solid var(--line);border-radius:10px;padding:13px 14px;background:#fff}
+.me-sec > h4{color:var(--ink-2);font-size:15px;margin-bottom:10px}
+.me-sec-t{color:var(--ink-2);font-size:15px;font-weight:700;margin-bottom:8px}
+.me-sec-h{color:var(--ink-3);font-size:12px;margin-bottom:10px}
+.me-empty{color:var(--ink-3);font-size:13px;padding:8px 2px}
+.me-field{display:block;margin-bottom:10px}
+.me-field:last-child{margin-bottom:0}
+.me-field > span{display:block;font-size:13px;color:var(--ink-3);margin-bottom:4px;font-weight:600}
+.me-field input{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.me-check{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--ink);margin-bottom:10px;cursor:pointer}
+.me-check input{width:auto}
+.tag-picks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tag-pick{border:1px solid var(--line);background:#fafbfd;color:var(--ink-2);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:600;min-height:34px}
+.tag-pick.on{background:var(--ink-2);color:#fff;border-color:var(--ink-2)}
+.me-list{margin-top:4px}
+.me-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.me-tab{border:1px solid var(--line);background:#fafbfd;color:var(--ink-3);border-radius:8px;padding:6px 13px;font-size:13px;font-weight:600;min-height:36px}
+.me-tab.on{background:var(--ink-2);color:#fff;border-color:var(--ink-2)}
+.me-item{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-bottom:8px;background:#fbfcfe;font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.me-item .todo-txt{margin-right:auto;word-break:break-word}
+.me-item.done .todo-txt{color:var(--ink-3);text-decoration:line-through}
+.todo-due{color:var(--ink-3);font-size:12px}
+.me-item .mi-title{font-weight:600;color:var(--ink);word-break:break-word}
+.me-item .mi-meta{color:var(--ink-3);font-size:12px;margin-top:3px;word-break:break-word}
+.me-item.done .mi-title{color:var(--ink-3);text-decoration:line-through}
+.todo-urgent{color:#a1341f;font-weight:700}
+.apply-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+/* SECTION: matrix (desktop grid / mobile cards) */
+.matrix{display:grid;grid-template-columns:128px repeat(var(--cols,1),minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.cell{background:#fff;padding:11px 12px;min-width:0}
+.cell.rowhead{background:#f7f9fc;color:var(--ink-3);font-size:13px;font-weight:700}
+.cell .cell-label{display:none;font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:5px}
+.cell .ctext{font-size:14px;color:var(--ink);word-break:break-word}
+.evi{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px;display:none}
+.evi.show{display:block}
+.evi .kv{margin-bottom:6px;font-size:12.5px}
+.evi .kv b{display:block;color:var(--ink-3);font-weight:700;font-size:11.5px;letter-spacing:.04em;margin-bottom:2px}
+.link-btn{background:none;border:none;color:var(--ink-2);text-decoration:underline;padding:6px 0;min-height:32px;font-size:12.5px;font-weight:600}
+.pending{font-size:12px;color:var(--ask);font-weight:700;margin-top:5px}
+.timebox{background:#fbfcfe;border:1px dashed var(--line);border-radius:9px;padding:9px 11px;font-size:13px}
+.sub-h{font-size:12px;font-weight:700;color:var(--ink-3);margin:2px 0 5px}
+.sub-h.rule-lite{margin-top:11px;padding-top:9px;border-top:1px solid var(--line)}
+.regnext{border-style:solid;background:#f4f8ff}
+@media (max-width:919px){
+  .matrix{display:block;background:transparent;border:none}
+  .cell.rowhead{display:none}
+  .cell{border:1px solid var(--line);border-top:none;padding:11px 13px}
+  .cell.card-top{border-top:1px solid var(--line);border-radius:var(--radius) var(--radius) 0 0;margin-top:14px;background:#fbfcfe}
+  .cell.card-bot{border-radius:0 0 var(--radius) var(--radius)}
+  .cell .cell-label{display:block}
+}
+
+/* SECTION: toast / progress / modal */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:var(--ink-2);color:#fff;padding:11px 18px;border-radius:9px;font-size:14px;opacity:0;pointer-events:none;transition:all .22s;z-index:60;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.bar{height:4px;background:var(--line-2);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink-2);width:0;transition:width .3s}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid #b9cbe4;border-top-color:var(--ink-2);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.mask{position:fixed;inset:0;background:rgba(16,30,52,.42);display:none;align-items:flex-start;justify-content:center;padding:18px;z-index:50;overflow:auto}
+.mask.show{display:flex}
+.modal{background:#fff;border-radius:var(--radius);max-width:560px;width:100%;padding:18px;margin:auto}
+.notice{border:1px solid #d9d3e6;background:#f6f4fb;border-radius:10px;padding:12px 13px;color:#4a4358;font-size:13px}
+.cfgbar{position:fixed;right:12px;top:12px;z-index:40}
+.copybox{background:#fbfcfe;border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;font-size:13px;color:var(--ink-3);max-height:230px;overflow:auto}
+.sizebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.sizebar input{max-width:100px;padding:8px 10px;min-height:40px}
+
+/* SECTION: find view */
+.findhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;margin-bottom:10px}
+.feedmeta{font-size:12.5px;color:var(--ink-3)}
+.findbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.pills.hscroll{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 10px;padding-bottom:2px;scrollbar-width:none}
+.pills.hscroll::-webkit-scrollbar{display:none}
+.pills.hscroll .pill{flex:0 0 auto;white-space:nowrap}
+.major-pill{padding:6px 12px;min-height:34px;font-size:12px}
+.major-pill.on{background:var(--navy-d2);color:#fff;border-color:var(--navy-d2)}
+.findbar input[type=text]{flex:2 1 240px;min-width:0}
+.findbar select{flex:1 1 150px;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px 12px;font-size:15px;color:var(--ink);min-height:44px}
+.cardlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.mcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.mcard.picked{border-color:var(--ink-2);background:#fbfcff}
+.mcard .mtitle{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.mcard .mtitle h3{flex:1 1 auto;min-width:0;word-break:break-word}
+.mcard .rowmeta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink-3);margin-top:2px}
+.mcard .rowmeta b{color:var(--ink-2);font-weight:600}
+.mcard .excerpt{font-size:12.5px;color:var(--ink-3);border-top:1px solid var(--line-2);padding-top:7px;margin-top:2px;word-break:break-word}
+.mcard a.src{font-size:12px;color:var(--ink-2);word-break:break-all;text-decoration:underline}
+.pickline{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:13px;color:var(--ink-2);cursor:pointer;min-height:36px}
+.pickline input{width:19px;height:19px;flex:0 0 auto;accent-color:var(--ink-2)}
+.deadlineTodo{color:var(--ask);font-weight:700}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:16px;color:var(--ink-3);font-size:13px;background:#fbfcfe}
+/* ===== 美化覆盖（仅视觉，不动功能与数据） ===== */
+:root{--navy-d:#0e2a4d;--navy-d2:#123a68;--gold:#c9a227;--gold-2:#e3c15a}
+
+/* 1. 藏青到深蓝渐变头 */
+.top{background:linear-gradient(135deg,var(--navy-d) 0%,var(--ink-2) 100%);border:none;border-radius:18px;padding:20px 20px 18px;margin-bottom:20px;color:#fff;box-shadow:0 8px 24px rgba(14,42,77,.22)}
+.top h1{color:#fff}
+.top .sub{color:#c7d6ec}
+.brand .mark{background:transparent;width:auto;height:auto;font-size:0}
+.brand .mark svg{width:34px;height:34px;color:var(--gold);display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+header.top #btnMe{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+header.top #btnMe:hover{background:rgba(255,255,255,.24)}
+.top .step{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#d9e5f4}
+.top .step i{background:rgba(255,255,255,.22);color:#fff}
+.top .step.cur{background:#fff;color:var(--navy-d);border-color:#fff}
+.top .step.cur i{background:var(--gold);color:#3a2e06}
+.top .step.done{color:#bfe6cf;border-color:rgba(120,210,150,.55);background:rgba(120,210,150,.14)}
+.top .step.done i{background:var(--ok);color:#fff}
+
+/* 2. 卡片圆角 16px + 柔阴影 + 间距 */
+.card{border:none;border-radius:16px;box-shadow:0 3px 16px rgba(18,35,61,.08);padding:18px}
+.mcard{border:none;border-radius:16px;box-shadow:0 3px 16px rgba(18,35,61,.08);padding:18px}
+.mcard .detail-toggle{margin-top:4px}
+#findList{gap:14px}
+
+/* 5. 比赛名加粗加大、行高拉开，正文灰蓝 */
+.mcard .mtitle h3{font-size:clamp(18px,4.6vw,21px);font-weight:800;line-height:1.32;color:var(--ink)}
+.mcard .rowmeta{color:#5b6b82}
+.mcard .rowmeta b{color:var(--ink-2)}
+
+/* 3. 状态图标化（SVG，无 emoji） */
+.mcard .badge.b-ok::before,
+.badgeEl-clock{}
+.mcard .badge.b-ok::before{content:"";width:13px;height:13px;margin-right:1px;flex:0 0 auto;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231f7a4d' d='M12 2a10 10 0 100 20 10 10 0 000-20zm.9 5H11v6l5.1 3 .9-1.5-4.1-2.4z'/%3E%3C/svg%3E")}
+.verdict.ok .vtxt::before{content:"";display:inline-block;width:15px;height:15px;margin-right:6px;vertical-align:-2px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231f7a4d' d='M9 16.2l-3.5-3.5L4 14.7l5 5 11-11-1.4-1.4z'/%3E%3C/svg%3E")}
+.tag.verify::before,
+.badge.b-ask::before{content:"";display:inline-block;width:12px;height:12px;margin-right:3px;vertical-align:-1px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%235b5470' d='M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2zm1.1-6.2l-.9.9c-.7.7-1.2 1.3-1.2 2.5h-2c0-1.7.8-2.6 1.7-3.5l1.1-1.2c.3-.4.5-.8.5-1.3a1.5 1.5 0 00-3 0H8a3.5 3.5 0 017 0c0 .8-.3 1.4-.9 2z'/%3E%3C/svg%3E")}
+.cd-normal,.cd-urgent,.mcard .rowmeta .cd-wrap{display:inline-flex;align-items:center;gap:5px}
+.cd-normal::before,.cd-urgent::before{content:"";width:13px;height:13px;flex:0 0 auto;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23c9a227' d='M7 2v2H5a2 2 0 00-2 2v13a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2V2h-2v2H9V2zM5 8h14v11H5z'/%3E%3C/svg%3E")}
+
+/* 4. 金色点缀：截止标签、主按钮 hover */
+.deadline-lead,.mcard .rowmeta b:first-child{color:var(--ink-2)}
+.cd-urgent{color:#a1341f}
+.btn.primary:hover:not(:disabled){background:var(--navy-d2);box-shadow:0 0 0 2px var(--gold-2),0 6px 18px rgba(201,162,39,.28)}
+.btn-hero:hover:not(:disabled){background:var(--navy-d2);box-shadow:0 0 0 2px var(--gold-2),0 10px 26px rgba(201,162,39,.34)}
+
+/* 6. 轻微动效 */
+@keyframes fadeup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.mcard .mdetail.show{display:block;animation:fadeup .2s ease}
+.mcard{animation:fadeup .2s ease}
+.pill{transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease}
+.pill:active{transform:translateY(1px)}
+.fav-star.pop{animation:favpop .3s ease}
+
+/* ===== 三处修正（仅视觉） ===== */
+/* 1. 报名中徽标去掉重复圆点，只留前面的小钟图标 */
+.mcard .badge.b-ok .dot,
+.rowmeta .badge.b-ok .dot{display:none}
+.mcard .badge.b-ok::before{margin-right:4px}
+/* 2. 右上状态标签横排不换行，放不下自动移到标题下方 */
+.mcard .mtitle{flex-wrap:wrap;row-gap:6px}
+.mcard .mtitle .tag,
+.mcard .mtitle .tag.verify,
+.mcard .mtitle .tag.demo{white-space:nowrap;flex:0 0 auto}
+.mcard .mtitle h3{flex:1 1 auto}
+/* 3. 报名中浅绿条改为靠左小药丸，不拉伸整行 */
+.mcard .rowmeta{align-items:flex-start}
+.mcard .badge{align-self:flex-start;width:auto;flex:0 0 auto;border-radius:20px;padding:3px 11px}
+.mcard .tagline{display:flex;flex-wrap:wrap;gap:6px;margin-top:-2px}
+/* 匹配度 */
+.match-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.match-row .badge{border-radius:20px}
+.match-reason{font-size:12.5px;color:#5b6b82}
+/* 参赛计划 */
+.plan-tl{margin-top:10px;display:flex;flex-direction:column}
+.plan-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 0;border-bottom:1px solid var(--line-2)}
+.plan-row:last-child{border-bottom:none}
+.plan-row.unknown{opacity:.62}
+.plan-date{font-weight:700;color:var(--navy-d);min-width:96px;font-variant-numeric:tabular-nums}
+.plan-kind{font-size:12px;font-weight:700;color:var(--ink-2);background:#eef3fa;border-radius:14px;padding:2px 10px}
+.plan-comp{font-weight:600;color:var(--ink);font-size:14px}
+.plan-cd{font-size:12px;font-weight:600}
+.plan-note{font-size:12px;flex:1 1 100%}
+.plan-todo{display:flex;flex-direction:column;gap:2px}
+.plan-todo-item{display:flex;align-items:flex-start;gap:8px;padding:7px 0;font-size:14px;color:var(--ink);line-height:1.5}
+.plan-todo-item input{margin-top:3px;width:17px;height:17px;accent-color:var(--ink-2);flex:0 0 auto}
+/* 参赛计划：竖线 + 圆点时间线 */
+.plan-track{position:relative;margin-top:10px;padding-left:6px}
+.plan-track::before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.plan-node{position:relative;display:flex;align-items:flex-start;gap:14px;padding:2px 0 14px 0}
+.plan-dot{position:relative;z-index:1;flex:0 0 auto;width:12px;height:12px;margin-top:4px;margin-left:5px;border-radius:50%;background:#fff;border:2px solid var(--ink-2);box-shadow:0 0 0 3px var(--bg)}
+.plan-node:first-child .plan-dot{border-color:var(--gold);background:var(--gold)}
+.plan-node-body{flex:1 1 auto;min-width:0}
+.plan-l1{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.plan-l1 .plan-date{font-size:14.5px}
+.plan-l2{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:3px}
+.plan-pending{margin-top:6px;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.plan-pending-t{font-weight:700;color:var(--ask);font-size:13px;margin-bottom:6px}
+.plan-pending-list{margin:0;padding-left:18px}
+.plan-pending-list li{font-size:12.5px;color:#5b6b82;margin:4px 0;line-height:1.5}
+/* AI 报名材料小助手 */
+.mat-pick{gap:10px;flex-wrap:wrap}
+.mat-sel{flex:1 1 200px;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:15px;background:#fff;color:var(--ink);min-width:0}
+.mat-field{display:block;margin-top:12px}
+.mat-field span{display:block;font-size:13px;font-weight:700;color:var(--ink-2);margin-bottom:5px}
+.mat-field textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6;color:var(--ink);resize:vertical;font-family:inherit}
+.mat-status{margin-top:8px;font-size:13px;min-height:18px}
+.mat-status.err{color:#a1341f}
+.mat-status.ok{color:var(--ok)}
+.mat-status.hint{color:var(--ask)}
+/* 组队广场条目 */
+.rec-main{flex:1;min-width:0}
+.rec-title{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rec-comp{font-weight:700;color:var(--ink);word-break:break-word}
+.rec-role{font-size:12px;background:var(--line-2);color:var(--ink-2);border-radius:6px;padding:1px 7px}
+.rec-sub{font-size:12px;color:var(--ink-2);margin-top:4px;word-break:break-word}
+.rec-sub.dim{color:var(--ink-3)}
+.rec-del{margin-left:2px}
+/* 动效增强（纯 CSS，不改功能与数据） */
+/* 1. 比赛卡片依次进场：上浮淡入，间隔 0.05s，动画 0.3s */
+@keyframes cardin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+#findList > .mcard{animation:cardin .3s ease-out both}
+#findList > .mcard:nth-child(1){animation-delay:0s}
+#findList > .mcard:nth-child(2){animation-delay:.05s}
+#findList > .mcard:nth-child(3){animation-delay:.1s}
+#findList > .mcard:nth-child(4){animation-delay:.15s}
+#findList > .mcard:nth-child(5){animation-delay:.2s}
+#findList > .mcard:nth-child(6){animation-delay:.25s}
+#findList > .mcard:nth-child(7){animation-delay:.3s}
+#findList > .mcard:nth-child(8){animation-delay:.35s}
+#findList > .mcard:nth-child(9){animation-delay:.4s}
+#findList > .mcard:nth-child(n+10){animation-delay:.45s}
+/* 2. 收藏星星弹动（沿用 favpop）+ 药丸选中底色滑动过渡 */
+.pill{transition:background .2s ease-out,color .2s ease-out,border-color .2s ease-out,transform .2s ease-out}
+/* 3. 按钮按下缩小 0.97，松开弹回；步骤条切换填充动画 */
+.btn{transition:transform .15s ease-out,background .2s ease-out,border-color .2s ease-out,color .2s ease-out}
+.btn:active{transform:scale(.97)}
+.step{transition:background .25s ease-out,color .25s ease-out,border-color .25s ease-out}
+.step i{transition:background .25s ease-out,color .25s ease-out,transform .25s ease-out}
+.steps .step{position:relative}
+.steps .step:not(:first-child)::before{content:"";position:absolute;left:-8px;top:50%;width:8px;height:2px;background:var(--line);transform:translateY(-50%);transition:background .25s ease-out}
+.steps .step.done::before,.steps .step.cur::before{background:var(--ink-2)}
+@media (max-width:560px){.steps .step:not(:first-child)::before{display:none}}
+/* 4. 截止 3 天内倒计时轻微呼吸闪烁提醒 */
+@keyframes cdbreath{0%,100%{opacity:1}50%{opacity:.58}}
+.cd-urgent{animation:cdbreath 1.5s ease-in-out infinite}
+/* 5. 尊重系统「减弱动态效果」偏好，一律关闭动效 */
+@media (prefers-reduced-motion:reduce){
+  #findList > .mcard,.fav-star,.pill,.btn,.step,.step i,.cd-urgent,.mcard,.mcard .mdetail.show{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- SECTION: header -->
+  <header class="top">
+    <div class="toprow">
+      <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18 5V3H6v2H3v3a4 4 0 004 4h.6A6 6 0 0011 15.7V18H8v2h8v-2h-3v-2.3a6 6 0 003.4-3.7H17a4 4 0 004-4V5zM5 8V6h1v4a2 2 0 01-1-2zm14 0a2 2 0 01-1 2V6h1zM7 5h10v1a2 2 0 01-2 2H9a2 2 0 01-2-2z"/></svg></span></div>
+      <button class="btn sm ghost" id="btnMe">我的</button>
+    </div>
+    <h1>校园竞赛筛选器</h1>
+    <p class="sub">先在下面勾选比赛，再对照你的年级、专业和组队情况。</p>
+    <div class="steps" id="steps">
+      <span class="step" data-step="find"><i>1</i>挑比赛</span>
+      <span class="step" data-step="form"><i>2</i>填情况</span>
+      <span class="step" data-step="result"><i>3</i>看结果</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- SECTION: view find -->
+    <section id="viewFind">
+      <div class="card">
+        <div class="findhead">
+          <h2>挑比赛</h2>
+          <span class="spacer"></span>
+          <button class="btn sm ghost" id="btnManageFeed">数据管理</button>
+        </div>
+        <div class="findbar">
+          <input type="text" id="findSearch" placeholder="按比赛名称搜索">
+        </div>
+        <div class="pills hscroll" id="sortPills">
+          <button class="pill" id="findSortDeadline" aria-pressed="false">按截止</button>
+          <button class="pill" id="findSortName" aria-pressed="false">按名称</button>
+          <button class="pill" id="findSortMatch" aria-pressed="false">按匹配度</button>
+        </div>
+        <div class="pills hscroll" id="filterPills">
+          <button class="pill" id="findOpenOnly" aria-pressed="false">只看报名中</button>
+          <button class="pill" id="findFavOnly" aria-pressed="false">只看收藏</button>
+        </div>
+        <div class="findbar">
+          <input type="text" id="findMajor" placeholder="按专业搜索，如 版画 / 视觉传达 / 计算机">
+        </div>
+        <div class="pills hscroll" id="majorPills">
+          <button class="pill major-pill" data-major="视觉传达" aria-pressed="false">视觉传达</button>
+          <button class="pill major-pill" data-major="设计" aria-pressed="false">设计</button>
+          <button class="pill major-pill" data-major="计算机" aria-pressed="false">计算机</button>
+          <button class="pill major-pill" data-major="数学" aria-pressed="false">数学</button>
+          <button class="pill major-pill" data-major="经管" aria-pressed="false">经管</button>
+          <button class="pill major-pill" data-major="机械" aria-pressed="false">机械</button>
+          <button class="pill major-pill" data-major="生物" aria-pressed="false">生物</button>
+        </div>
+        <div class="row main-actions" style="display:none">
+          <select id="findSort" aria-hidden="true" tabindex="-1">
+            <option value="deadline">按截止时间排序</option>
+            <option value="name">按名称排序</option>
+          </select>
+        </div>
+        <p class="feedmeta" id="feedMeta"></p>
+        <div class="cardlist" id="findList"></div>
+        <div class="main-cta">
+          <button class="btn primary btn-hero" id="btnUsePicked">开始对照</button>
+          <div class="sub-actions">
+            <button class="btn link" id="btnHomeDemo">试试示例</button>
+            <button class="btn link" id="btnGoPaste">粘贴其他简章</button>
+          </div>
+        </div>
+        <p class="hint" id="findHint"></p>
+      </div>
+    </section>
+
+    <!-- SECTION: view input -->
+    <section id="viewInput" style="display:none">
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn sm ghost" id="btnBackFind">← 回到找比赛</button>
+      </div>
+      <div class="stack" id="compList"></div>
+      <div id="progressSlot"></div>
+
+      <div class="row" style="margin-top:14px">
+        <button class="btn ghost" id="btnAdd">再加一份简章</button>
+        <button class="btn primary" id="btnExtract">提取报名条件</button>
+        <button class="btn" id="btnDemo">用示例体验</button>
+      </div>
+
+      <div class="rule"></div>
+      <div class="notice">
+        <b>自填简章的分析方式与配置要求</b>
+        <p style="margin-top:6px">这份网页自带的是判定引擎，理解简章文字需要外接模型。要在你粘贴的简章上做真正的原文提取，点右上角「AI 服务设置」，填三项：接口地址（支持 OpenAI 兼容 chat/completions、且允许浏览器跨域访问的地址）、API Key、模型名。配置只存在这台电脑的这个浏览器里，每次分析由浏览器直接请求你填写的地址。</p>
+        <p style="margin-top:6px">不配置也能继续：选「本地规则提取」，页面只在你粘贴的原文里做机械摘录与数字核对，对得上才判定，对不上的统一标成「需要核实」，不会替你编结论。三份内置演示简章不需要任何配置。</p>
+      </div>
+    </section>
+
+    <!-- SECTION: view form -->
+    <section id="viewForm" style="display:none">
+      <div class="card">
+        <div class="row">
+          <h2>填一次你的情况</h2>
+          <span class="spacer"></span>
+          <span class="muted">只问这次判断用得上的信息</span>
+        </div>
+        <div class="rule"></div>
+        <div class="stack" id="qList"></div>
+        <div id="formError" style="margin-top:12px"></div>
+        <div class="row" style="margin-top:16px">
+          <button class="btn ghost" id="btnBackInput">返回修改简章</button>
+          <button class="btn primary" id="btnResult">查看对照结果</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: view result -->
+    <section id="viewResult" style="display:none">
+      <div class="card">
+        <div class="row">
+          <h2>对照结果</h2>
+          <span class="spacer"></span>
+          <span id="resultMode" class="row"></span>
+        </div>
+        <div class="rule"></div>
+        <div class="row">
+          <span class="spacer"></span>
+          <button class="btn sm ghost" id="btnBackForm">返回修改资料</button>
+          <button class="btn sm ghost" id="btnRestart">重新开始</button>
+        </div>
+        <div class="rule"></div>
+        <div class="sizebar">
+          <label class="fld" for="sizeInput" style="margin:0">现在队伍一共几个人（含你自己）</label>
+          <div class="stepper">
+            <button class="step-btn" id="sizeMinus" type="button" aria-label="减少人数">−</button>
+            <input type="number" id="sizeInput" min="1" max="99" inputmode="numeric">
+            <button class="step-btn" id="sizePlus" type="button" aria-label="增加人数">+</button>
+          </div>
+          <button class="btn sm ghost" id="btnNoTeam">我还没组队</button>
+          <span class="muted" id="sizeNote">改数字立刻重算，不用重新粘贴简章或分析。</span>
+        </div>
+        <div class="glance" id="glance"></div>
+
+        <div class="plan-card card" id="planCard" style="display:none;margin-top:14px">
+          <div class="row"><h3 style="margin:0">一键参赛计划</h3><span class="spacer"></span><button class="btn sm primary" id="btnExportIcs">导出日历(.ics)</button></div>
+          <p class="muted" style="font-size:12.5px;margin:6px 0 0">时间线只排入简章已写明日期的节点；未写明时间的统一收到下方「待确认」，不会编造。</p>
+          <div class="plan-tl" id="planTimeline"></div>
+          <div class="rule"></div>
+          <h4 style="margin:0 0 6px">待办清单</h4>
+          <div class="plan-todo" id="planTodo"></div>
+        </div>
+
+        <div class="card mat-card" id="matCard" style="display:none;margin-top:14px">
+          <div class="row"><h3 style="margin:0">AI 报名材料小助手</h3><span class="spacer"></span><button class="btn sm ghost" id="btnAiCfg2">AI设置</button></div>
+          <p class="muted" style="font-size:12.5px;margin:6px 0 10px">根据所选比赛的报名要求，结合你在「我的」里填的资料，生成团队介绍与选题方向草稿。没填的信息不会编造，会留【待填写】占位。</p>
+          <div class="row mat-pick">
+            <select id="matSel" class="mat-sel"></select>
+            <button class="btn sm primary" id="btnMatGen" type="button">生成草稿</button>
+          </div>
+          <div class="mat-status" id="matStatus"></div>
+          <label class="mat-field"><span>团队介绍</span><textarea id="matTeam" rows="4" placeholder="生成后可编辑"></textarea></label>
+          <label class="mat-field"><span>选题方向</span><textarea id="matTopic" rows="4" placeholder="生成后可编辑"></textarea></label>
+          <div class="row"><button class="btn sm" id="btnMatCopy" type="button">复制草稿</button></div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="btn sm primary" id="btnCopyCheck">复制准备清单</button>
+          <button class="btn sm" id="btnCopyAsk">复制询问话术</button>
+        </div>
+        <div class="matrix" id="matrix"></div>
+
+        <div class="rule"></div>
+        <h3>复制内容预览</h3>
+        <div class="copybox" id="copyPreview"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- SECTION: config entry (moved into 数据管理) -->
+
+<!-- SECTION: me modal -->
+<div class="mask" id="maskMe">
+  <div class="modal me-modal">
+    <h2>我的</h2>
+    <p class="hint">填一次常用资料，之后打开网页、对照新比赛、调整队伍人数都会自动沿用。所有资料只保存在当前这台电脑的浏览器里。</p>
+    <div class="rule"></div>
+    <div class="stack" id="meBody"></div>
+    <div class="rule"></div>
+    <div class="row">
+      <button class="btn primary" id="btnMeSave">保存资料</button>
+      <button class="btn ghost" id="btnMeClose">关闭</button>
+    </div>
+    <p class="hint" id="meMsg"></p>
+  </div>
+</div>
+
+<!-- SECTION: ai config modal -->
+<div class="mask" id="maskAi">
+  <div class="modal">
+    <h2>AI 服务设置</h2>
+    <p class="hint">只有分析你自己粘贴的简章时才需要。分享版打开即可浏览内置比赛，无需配置。</p>
+    <div class="rule"></div>
+    <div class="stack">
+      <div>
+        <label class="fld" for="aiUrl">接口地址</label>
+        <input type="text" id="aiUrl" placeholder="https://你的服务/v1/chat/completions">
+        <p class="hint">需支持 OpenAI 兼容格式，并允许浏览器跨域访问。</p>
+      </div>
+      <div><label class="fld" for="aiKey">API Key（仅本次页面使用，不保存）</label><input type="text" id="aiKey" placeholder="只在本次会话使用，不会写入本地"></div>
+      <div><label class="fld" for="aiModel">模型名</label><input type="text" id="aiModel" placeholder="例如 gpt-4o-mini"></div>
+    </div>
+    <div class="rule"></div>
+    <div class="notice">分析时，简章原文和你填的个人情况会作为请求内容发送到上面这个地址，请确认这是你信任的服务。</div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary" id="btnSaveAi">保存</button>
+      <button class="btn ghost" id="btnTestAi">测试连接</button>
+      <button class="btn ghost" id="btnCloseAi">关闭</button>
+    </div>
+    <p class="hint" id="aiTestMsg"></p>
+  </div>
+</div>
+
+<!-- SECTION: extract mode modal -->
+<div class="mask" id="maskMode">
+  <div class="modal">
+    <h2>选择提取方式</h2>
+    <p class="hint">还没检测到已配置的 AI 服务。自填简章不能凭空生成结论，请选一种方式。</p>
+    <div class="rule"></div>
+    <div class="stack">
+      <button class="btn primary" id="mLocal">用本地规则提取（不调用 AI）</button>
+      <button class="btn" id="mAi">去配置 AI 服务</button>
+    </div>
+    <div class="rule"></div>
+    <p class="hint">本地规则提取只做机械摘录：数字和关键词能对上才给判定，对不上的全部标「需要核实」，并保留原文和你的疑问。</p>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="mCancel">取消</button></div>
+  </div>
+</div>
+
+<!-- SECTION: feed manage modal -->
+<div class="mask" id="maskFeed">
+  <div class="modal">
+    <h2>数据管理</h2>
+    <p class="hint" id="feedState"></p>
+    <div class="rule"></div>
+    <div class="notice">
+      <b>这份网页怎么拿到比赛信息</b>
+      <p style="margin-top:6px">内置列表均为真实赛事记录：官方公告正文已逐字核对的标「已核对官方公告」，正文在 PDF 附件里、未能逐字复核的标「待核实」（核对日期均见卡片）。网页是浏览器里直接打开的单文件，没有后端服务，页面关着的时候没有任何东西在跑，所以做不到「服务器每天自动抓一次公告」。可行的更新方式有两种：</p>
+      <p style="margin-top:6px">1. 来源地址核对：填一个能公开访问、返回 JSON 的地址（需要允许浏览器跨域读取）。打开网页时会自动核对一次，每天最多一次；也可以随时点下面的按钮手动核对。按官方公告链接去重，同一公告的截止时间或报名要求变了就更新那条记录，核对失败则保留上次成功的数据。</p>
+      <p style="margin-top:6px">2. 导入 JSON 文件：把维护好的列表文件选进来，合并规则同上。适合公告页面禁止跨域读取的情况——由维护方先把公告读成 JSON，再导入。</p>
+    </div>
+    <div class="rule"></div>
+    <label class="fld" for="feedSrcText">来源地址（每行一个，可用「｜」后加备注名）</label>
+    <textarea id="feedSrcText" placeholder="https://example.com/competitions.json | 校赛办" style="min-height:80px"></textarea>
+    <p class="hint" id="feedMsg"></p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="btnFeedCheck">保存并立即核对</button>
+      <button class="btn" id="btnFeedSaveSrc">只保存地址</button>
+      <button class="btn ghost" id="btnFeedImport">导入 JSON 文件</button>
+      <input type="file" id="feedFile" accept=".json,application/json" style="display:none">
+    </div>
+    <div class="rule"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost sm" id="btnAiCfg">AI 服务设置（仅自填简章分析用）</button>
+      <span class="spacer"></span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost sm" id="btnFeedReset">恢复内置比赛列表</button>
+      <span class="spacer"></span>
+      <button class="btn ghost sm" id="btnFeedClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* SECTION: constants & state */
+const CATS = [
+  { key:'school',    label:'学校范围' },
+  { key:'level',     label:'学历或年级' },
+  { key:'major',     label:'专业' },
+  { key:'regMethod', label:'报名方式' },
+  { key:'teamSize',  label:'人数限制' },
+  { key:'other',     label:'其他资格要求' }
+];
+const TIME_KEY = 'deadline';
+const CAT_LABEL = {};
+CATS.forEach(c => CAT_LABEL[c.key] = c.label);
+CAT_LABEL[TIME_KEY] = '报名时间';
+
+const LS_AI = 'wonnbg_ai_cfg_v1';
+const LS_PROFILE = 'wonnbg_profile_v1';
+const LS_FEED = 'wonnbg_feed_v1';
+const LS_FEED_SRC = 'wonnbg_feed_src_v1';
+const LS_FEED_CHECK = 'wonnbg_feed_check_v1';
+const LS_FAV = 'wonnbg_fav_v1';
+const LS_MYCOMPS = 'wonnbg_mycomps_v1';
+const LS_TODOS = 'wonnbg_todos_v1';
+const LS_RECRUITS = 'wonnbg_recruits_v1';
+// API Key 只在本次页面会话使用，不写入本地存储；地址与模型名可记住
+let sessionAiKey = '';
+// 清除旧版本可能保存到本地的密钥
+(function purgeStoredKey(){
+  try {
+    const raw = localStorage.getItem(LS_AI);
+    if (!raw) return;
+    const c = JSON.parse(raw) || {};
+    if (c.key){
+      delete c.key;
+      localStorage.setItem(LS_AI, JSON.stringify(c));
+    }
+  } catch(e){}
+})();
+
+// 「我的」资料：把常用信息写入本地，供以后自动带出；保存失败返回 false
+function saveProfile(p){
+  try {
+    const keep = {
+      name:(p.name||''), school:(p.school||''), degree:(p.degree||''), grade:(p.grade||''), major:(p.major||''),
+      teamSize:(Number(p.teamSize)>=1?Math.floor(Number(p.teamSize)):0), noTeam:!!p.noTeam,
+      teammates:(p.teammates||''), roles:(p.roles||''), tags:Array.isArray(p.tags)?p.tags:[],
+      school_map:(p.school_map||{}), other:(p.other||{})
+    };
+    localStorage.setItem(LS_PROFILE, JSON.stringify(keep));
+    return true;
+  } catch(e){ return false; }
+}
+// 我的比赛：报名/参加过手动标记，同名按届次区分（key=name||edition）
+function loadMycomps(){
+  try {
+    const a = JSON.parse(localStorage.getItem(LS_MYCOMPS) || '[]');
+    return Array.isArray(a) ? a : [];
+  } catch(e){ return []; }
+}
+function saveMycomps(){ try { localStorage.setItem(LS_MYCOMPS, JSON.stringify(state.mycomps)); } catch(e){} }
+function compKey(name, edition){ return (name||'') + '||' + (edition||''); }
+function findMycomp(name, edition){
+  const k = compKey(name, edition);
+  return state.mycomps.filter(m => m.key === k)[0] || null;
+}
+function setMycompStatus(name, edition, status, on){
+  let m = findMycomp(name, edition);
+  if (!m){ m = { key: compKey(name, edition), name: name||'', edition: edition||'', applied:false, attended:false }; state.mycomps.push(m); }
+  if (status === 'applied') m.applied = !!on;
+  else if (status === 'attended') m.attended = !!on;
+  saveMycomps();
+  return m;
+}
+// 我的待办：事项名 + 关联比赛(可选) + 截止时间(可选)
+function loadTodos(){
+  try {
+    const a = JSON.parse(localStorage.getItem(LS_TODOS) || '[]');
+    return Array.isArray(a) ? a : [];
+  } catch(e){ return []; }
+}
+function saveTodos(){ try { localStorage.setItem(LS_TODOS, JSON.stringify(state.todos)); } catch(e){} }
+// 组队广场招募：{ id, comp, role, skill, by, at } 保存在当前浏览器
+function loadRecruits(){
+  try {
+    const a = JSON.parse(localStorage.getItem(LS_RECRUITS) || '[]');
+    return Array.isArray(a) ? a : [];
+  } catch(e){ return []; }
+}
+function saveRecruits(){ try { localStorage.setItem(LS_RECRUITS, JSON.stringify(state.recruits)); } catch(e){} }
+
+// 收藏：只存比赛 key（记录 id 或名称），保存在当前浏览器 localStorage
+function loadFavs(){
+  try {
+    const a = JSON.parse(localStorage.getItem(LS_FAV) || '[]');
+    return Array.isArray(a) ? a : [];
+  } catch(e){ return []; }
+}
+function saveFavs(){
+  try { localStorage.setItem(LS_FAV, JSON.stringify(state.favs)); } catch(e){}
+}
+function favKeyOf(rec){ return rec && (rec.id || rec.name) ? (rec.id || rec.name) : ''; }
+function isFav(rec){ const k = favKeyOf(rec); return !!k && state.favs.indexOf(k) !== -1; }
+function toggleFav(rec){
+  const k = favKeyOf(rec); if (!k) return false;
+  const i = state.favs.indexOf(k);
+  if (i === -1){ state.favs.push(k); saveFavs(); return true; }
+  state.favs.splice(i, 1); saveFavs(); return false;
+}
+
+let uid = 0;
+function newId(){ uid += 1; return 'c' + uid; }
+
+const DEMO_DATA = {
+  comps: [
+    { name:'校园创意赛', text:'校园创意赛简章\n一、参赛对象\n面向本校本科生。\n二、组队要求\n每队1—3人，专业不限。\n三、报名方式\n由队长在团委办公室现场提交报名表。' },
+    { name:'公益策划赛', text:'公益策划赛简章\n一、参赛对象\n面向本校本科生。\n二、组队要求\n每队须有3—5人参加。\n三、报名截止时间\n3月20日前完成报名。' },
+    { name:'数字设计赛', text:'数字设计赛简章\n一、参赛对象\n面向相关专业本科生，可个人或双人报名。\n二、作品要求\n提交不超过10页的作品集。' }
+  ],
+  profile: { school:'yes', school_map:{'本校':'yes'}, degree:'本科', grade:'大二', major:'视觉传达设计', regMode:'团队', teamSize:2, other:{} }
+};
+
+const state = {
+  comps: [ { id:newId(), name:'', text:'', status:'idle', error:'', conds:[], source:'' } ],
+  profile: null,
+  questions: [],
+  demo: false,
+  analyzing: false,
+  formError: '',
+  formErrors: {},
+  feed: null,
+  favs: loadFavs(),
+  favOnly: false,
+  mycomps: loadMycomps(),
+  todos: loadTodos(),
+  recruits: loadRecruits(),
+  glanceFilter: 'all'
+};
+
+/* SECTION: dom helpers */
+function h(tag, cls, text){
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined && text !== null) el.textContent = String(text);
+  return el;
+}
+function clearNode(n){ while(n.firstChild) n.removeChild(n.firstChild); }
+function $(id){ return document.getElementById(id); }
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+function badgeEl(kind, text){
+  const map = { ok:'b-ok', gap:'b-gap', verify:'b-ask', na:'b-na' };
+  const b = h('span','badge ' + (map[kind] || 'b-na'));
+  b.appendChild(h('span','dot'));
+  b.appendChild(h('span',null,text));
+  return b;
+}
+function kindTag(kind){
+  if (kind === 'hard') return h('span','tag hard','硬性要求');
+  if (kind === 'preference') return h('span','tag pref','优先条件');
+  if (kind === 'verify') return h('span','tag verify','需要核实');
+  return h('span','tag','未分类');
+}
+function show(view){
+  $('viewFind').style.display   = view === 'find'  ? '' : 'none';
+  $('viewInput').style.display  = view === 'input' ? '' : 'none';
+  $('viewForm').style.display   = view === 'form'  ? '' : 'none';
+  $('viewResult').style.display = view === 'result'? '' : 'none';
+  if (view === 'find') renderFind();
+  updateSteps(view);
+  window.scrollTo(0,0);
+}
+let _favPopName = null; // 记录刚被点成收藏的比赛名，重建后播放一次弹动
+// 步骤条：当前藏青高亮，已走过的步骤打勾，纯展示不改流程
+function updateSteps(view){
+  const order = ['find','form','result'];
+  let cur = order.indexOf(view);
+  if (view === 'input') cur = 0;
+  const wrap = $('steps');
+  if (!wrap || cur < 0) return;
+  [].slice.call(wrap.querySelectorAll('.step')).forEach(sp => {
+    const idx = order.indexOf(sp.getAttribute('data-step'));
+    sp.classList.remove('cur','done');
+    const num = idx + 1;
+    const ic = sp.querySelector('i');
+    if (idx < cur){ sp.classList.add('done'); if (ic) ic.textContent = '✓'; }
+    else { if (ic) ic.textContent = String(num); if (idx === cur) sp.classList.add('cur'); }
+  });
+}
+
+/* SECTION: competition input rendering */
+function renderComps(){
+  const list = $('compList');
+  clearNode(list);
+  state.comps.forEach((c, i) => {
+    const card = h('div','card comp');
+    card.appendChild(h('span','idx','简章 ' + (i + 1)));
+
+    const head = h('div','head');
+    const ht = h('div');
+    ht.appendChild(h('h3', null, '第 ' + (i + 1) + ' 份简章'));
+    ht.appendChild(h('p','muted','最多 3 份。名称会出现在结果和复制出的清单里。'));
+    head.appendChild(ht);
+    const st = h('span','status');
+    if (c.status === 'ready'){ st.className = 'status ok'; st.textContent = c.source === 'ai' ? '已由 AI 提取' : '本地规则提取'; }
+    else if (c.status === 'analyzing'){ st.className = 'status busy'; st.innerHTML = '<span class="spin"></span> 分析中'; }
+    else if (c.status === 'failed'){ st.className = 'status bad'; st.textContent = '分析失败'; }
+    else st.textContent = '待填写';
+    head.appendChild(st);
+    card.appendChild(head);
+
+    const nl = h('label','fld'); nl.htmlFor = 'name_' + c.id; nl.textContent = '比赛名称';
+    card.appendChild(nl);
+    const ni = h('input'); ni.type = 'text'; ni.id = 'name_' + c.id; ni.value = c.name; ni.placeholder = '例如：校园创意赛';
+    ni.addEventListener('input', () => { c.name = ni.value; c.errName = false; });
+    card.appendChild(ni);
+    if (c.errName) card.appendChild(h('p','err','需要补充：比赛名称'));
+
+    const tl = h('label','fld'); tl.style.marginTop = '12px'; tl.htmlFor = 'text_' + c.id; tl.textContent = '简章原文';
+    card.appendChild(tl);
+    const ta = h('textarea'); ta.id = 'text_' + c.id; ta.value = c.text;
+    ta.placeholder = '把简章里跟报名有关的段落粘进来：参赛对象、组队人数、专业要求、报名方式、截止时间等。';
+    let readyHint = null;
+    ta.addEventListener('input', () => {
+      const changed = c.text !== ta.value;
+      c.text = ta.value; c.errText = false;
+      if (changed && (c.status === 'ready' || c.status === 'failed')){
+        c.status = 'idle'; c.conds = []; c.error = ''; c.source = '';
+        st.className = 'status'; st.textContent = '原文已改，需重新提取';
+        if (readyHint) readyHint.textContent = '原文已修改，点「提取报名条件」重新分析这一份。';
+      }
+    });
+    card.appendChild(ta);
+    if (c.errText) card.appendChild(h('p','err','需要补充：简章原文'));
+
+    if (c.status === 'failed'){
+      const box = h('div','notice'); box.style.marginTop = '12px';
+      box.appendChild(h('b',null,'这一份没有分析成功'));
+      box.appendChild(h('p',null,'其他几份的结果和你输入的内容都还在，可以只重试这一份。失败原因：' + (c.error || '未知')));
+      const r = h('div','row'); r.style.marginTop = '10px';
+      const rb = h('button','btn sm','只重试这一份');
+      rb.addEventListener('click', () => extractOne(c.id, aiConfigured() ? 'ai' : 'local'));
+      r.appendChild(rb); box.appendChild(r); card.appendChild(box);
+    } else if (c.status === 'ready'){
+      readyHint = h('p','hint','已提取 ' + c.conds.length + ' 条条件。' + (c.source === 'ai' ? '条件与原文引句来自 AI 对你粘贴内容的提取。' : '条件由本地规则从原文摘录，判不了的标为需要核实。'));
+      card.appendChild(readyHint);
+    }
+
+    if (state.comps.length > 1){
+      const del = h('button','btn link','删除这份简章');
+      del.style.marginTop = '10px';
+      del.addEventListener('click', () => { state.comps = state.comps.filter(x => x.id !== c.id); renderComps(); });
+      card.appendChild(del);
+    }
+    list.appendChild(card);
+  });
+
+  $('btnAdd').disabled = state.comps.length >= 3;
+  $('btnAdd').textContent = state.comps.length >= 3 ? '最多 3 份简章' : '再加一份简章';
+  list.appendChild(h('p','hint','已添加 ' + state.comps.length + ' / 3 份'));
+}
+
+/* SECTION: AI config */
+function loadAi(){ try { return JSON.parse(localStorage.getItem(LS_AI) || '{}') || {}; } catch(e){ return {}; } }
+// 需要 url + 模型名；密钥仅在需要时于本次会话临时填写
+function aiConfigured(){ const c = loadAi(); return !!(c.url && c.model); }
+function aiEffectiveCfg(){ const c = loadAi(); return { url: c.url || '', model: c.model || '', key: sessionAiKey || '' }; }
+function openAiModal(){
+  const c = loadAi();
+  const u = $('aiUrl'); const m = $('aiModel'); const k = $('aiKey');
+  if (u) u.value = c.url || '';
+  if (m) m.value = c.model || '';
+  if (k){ k.value = sessionAiKey || ''; k.placeholder = '只在本次页面使用，不会保存'; }
+  const msg = $('aiTestMsg'); if (msg) msg.textContent = '';
+  const mask = $('maskAi'); if (mask) mask.classList.add('show');
+  const feedMask = $('maskFeed'); if (feedMask) feedMask.classList.remove('show');
+}
+$('btnCloseAi').addEventListener('click', () => $('maskAi').classList.remove('show'));
+$('btnSaveAi').addEventListener('click', () => {
+  // 只保存地址与模型名，密钥绝不写入本地存储
+  localStorage.setItem(LS_AI, JSON.stringify({ url: $('aiUrl').value.trim(), model: $('aiModel').value.trim() }));
+  sessionAiKey = $('aiKey').value.trim();
+  $('maskAi').classList.remove('show');
+  toast(sessionAiKey ? '已保存地址与模型；密钥仅本次页面使用' : '已保存地址与模型（未填密钥）');
+});
+$('btnTestAi').addEventListener('click', async () => {
+  const cfg = { url: $('aiUrl').value.trim(), model: $('aiModel').value.trim(), key: $('aiKey').value.trim() };
+  const msg = $('aiTestMsg');
+  if (!cfg.url || !cfg.model){ msg.textContent = '先填写接口地址和模型名。'; return; }
+  msg.textContent = '测试中…';
+  try { await callAI(cfg, '你只回复四个字：已连通'); msg.textContent = '连接成功，可以分析自填简章。'; }
+  catch(e){ msg.textContent = '连接失败：' + e.message; }
+});
+
+async function callAI(cfg, userText){
+  const headers = { 'Content-Type': 'application/json' };
+  if (cfg.key) headers['Authorization'] = 'Bearer ' + cfg.key;
+  const res = await fetch(cfg.url, {
+    method: 'POST', headers: headers,
+    body: JSON.stringify({ model: cfg.model, temperature: 0, messages: [
+      { role:'system', content:'你只输出 JSON 数组，不解释、不加多余文字。' },
+      { role:'user', content: userText }
+    ]})
+  });
+  if (!res.ok) throw new Error('接口返回 HTTP ' + res.status);
+  const data = await res.json();
+  const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if (!content) throw new Error('接口没有返回内容');
+  return content;
+}
+
+/* SECTION: AI extraction prompt */
+function buildPrompt(comp){
+  return [
+    '下面是某场竞赛的简章原文。只依据原文提取报名资格相关条件，不得补充原文没有的内容。',
+    '比赛名称：' + (comp.name || '未命名'),
+    '简章原文：', comp.text, '',
+    '输出 JSON 数组，每项形如：',
+    '{"key":"school|level|major|regMethod|teamSize|other|deadline","label":"中文条件名","kind":"hard|preference|verify","quote":"支撑这条条件的简章原句，逐字照抄","value":{"degrees":["本科"],"grades":[],"scope":"学校范围的原文说法","noMajorLimit":false,"explicitMajor":false,"majors":[],"vagueMajor":false,"mode":"solo_or_pair|solo_only|solo_allowed|team_only|team_and_solo_groups|unknown","min":null,"max":null,"hasDate":false,"dateText":"","missingYear":false,"missingClock":false,"organizer_register":false,"school_register":false,"solo_register":false,"schoolDeadline":false,"schoolDeadlineText":"","ask":"需向主办方核实的具体问题，没有则空字符串"},"note":"一句话说明"}', '',
+    '判定规则：',
+    '1. kind=hard 用于硬性要求（如"面向本校本科生""每队须有3—5人"）；kind=preference 只用于"优先考虑…"这类表述；kind=verify 用于原文本身含糊（如"相关专业"）。',
+    '2. "每队1—3人""3至5人"填 min/max，包含端点。"个人或双人报名"用 mode=solo_or_pair 且 min=1、max=2。"仅限个人"用 solo_only。"可个人报名"（只确认个人可报、未说能否组队）用 solo_allowed。分个人组与团队组用 team_and_solo_groups。',
+    '3. "专业不限"填 noMajorLimit=true。写"相关专业""有关专业"等未列清单的填 vagueMajor=true。列了专业清单的填 explicitMajor=true 并把清单放进 majors。',
+    '4. deadline：原文没有可用日期就 hasDate=false；有日期但缺年份填 missingYear=true；没写具体时刻填 missingClock=true；dateText 照抄原文表达。',
+    '5. 报名主体：原文写"由学校统一报名/以学校为单位/通过学校教务"等填 school_register=true 且 organizer_register=true；写"个人参赛/以个人为单位/自行报名"填 solo_register=true。',
+    '6. 若原文另写"校内截止/本校截止"早于官方截止，在 deadline 的 value 填 schoolDeadline=true、schoolDeadlineText 照抄该原句。',
+    '7. 原文没提某一类条件就不要输出那一类。quote 必须逐字来自原文，不能改写或跨段拼接。'
+  ].join('\n');
+}
+function extractJsonArray(text){
+  const cleaned = String(text).replace(/```json/gi, '').replace(/```/g, '').trim();
+  const s = cleaned.indexOf('['), e = cleaned.lastIndexOf(']');
+  if (s === -1 || e === -1 || e <= s) throw new Error('没有解析到 JSON 数组');
+  return JSON.parse(cleaned.slice(s, e + 1));
+}
+const MODES = ['solo_or_pair','solo_only','solo_allowed','team_only','team_and_solo_groups','unknown'];
+function aiCondsToModel(raw, comp){
+  const arr = [];
+  (Array.isArray(raw) ? raw : []).forEach(item => {
+    if (!item || typeof item !== 'object') return;
+    const key = String(item.key || '');
+    if (!CAT_LABEL[key]) return;
+    if (arr.some(x => x.key === key)) return;
+    const v = item.value || {};
+    arr.push({
+      key: key, label: item.label || CAT_LABEL[key],
+      kind: ['hard','preference','verify'].indexOf(item.kind) >= 0 ? item.kind : 'hard',
+      quote: String(item.quote || '').trim(), note: String(item.note || ''),
+      v: {
+        degrees: Array.isArray(v.degrees) ? v.degrees : [],
+        grades: Array.isArray(v.grades) ? v.grades : [],
+        scope: v.scope ? String(v.scope) : '',
+        noMajorLimit: !!v.noMajorLimit, explicitMajor: !!v.explicitMajor,
+        majors: Array.isArray(v.majors) ? v.majors : [], vagueMajor: !!v.vagueMajor,
+        mode: MODES.indexOf(v.mode) >= 0 ? v.mode : 'unknown',
+        min: typeof v.min === 'number' ? v.min : null,
+        max: typeof v.max === 'number' ? v.max : null,
+        hasDate: !!v.hasDate, dateText: v.dateText ? String(v.dateText) : '',
+        missingYear: !!v.missingYear, missingClock: !!v.missingClock,
+        organizer_register: !!v.organizer_register, school_register: !!v.school_register, solo_register: !!v.solo_register,
+        schoolDeadline: !!v.schoolDeadline, schoolDeadlineText: v.schoolDeadlineText ? String(v.schoolDeadlineText) : '',
+        ask: v.ask ? String(v.ask) : ''
+      }
+    });
+  });
+  arr.forEach(c => { c.quoteOk = verifyQuote(c.quote, comp.text); });
+  return arr;
+}
+
+/* SECTION: quote verification */
+function normalizeForCompare(s){
+  return String(s || '').replace(/[\s\u3000]+/g,'')
+    .replace(/[，。、；：！？,.;:!?“”"'‘’（）()\[\]【】—\-–~·*]/g,'');
+}
+function verifyQuote(quote, text){
+  const q = normalizeForCompare(quote);
+  if (!q) return false;
+  const t = normalizeForCompare(text);
+  if (t.indexOf(q) >= 0) return true;
+  const parts = String(quote).split(/…|\.\.\.|⋯/).map(normalizeForCompare).filter(x => x.length >= 4);
+  if (parts.length >= 2) return parts.every(p => t.indexOf(p) >= 0);
+  return false;
+}
+
+/* SECTION: local rule extractor */
+function sentences(text){
+  const out = [];
+  String(text).split(/[\n。；;！!]+/).forEach(seg => {
+    const parts = seg.split(/[，,]|、(?![一二三四五六七八九十百\d])/);
+    parts.forEach(part => {
+      const t = part.trim();
+      if (t) out.push(t);
+    });
+  });
+  return out;
+}
+function pick(list, re){ for (let i = 0; i < list.length; i++) if (re.test(list[i])) return list[i]; return ''; }
+const NEG_RE = /(不接受|不允许|不可|不能|不得|禁止|谢绝|不支持|仅限团队|只接受团队|不予)/;
+const HEADING_RE = /^([一二三四五六七八九十百]+、|第[一二三四五六七八九十\d]+[章节条款部分]|[（(]\s*[一二三四五六七八九十\d]+\s*[)）]|\d+[.、)）]\s*\S{0,12}$)/;
+function isHeading(s){
+  if (HEADING_RE.test(s)) return true;
+  return s.length <= 12 && /(要求|对象|范围|说明|方式|时间|条件|资格|须知|流程|材料|奖项|其他|附则|简介|规则)$/.test(s);
+}
+const DEADLINE_RE = /(截止|截至|报名时间为|即日起至|前完成报名|报名时间|有效期)/;
+
+function localExtract(comp){
+  const s = sentences(comp.text).filter(x => !isHeading(x));
+  const out = [];
+  const EMPTY = { degrees:[], grades:[], scope:'', noMajorLimit:false, explicitMajor:false, majors:[], vagueMajor:false, mode:'unknown', min:null, max:null, hasDate:false, dateText:'', missingYear:false, missingClock:false, ask:'', prefNote:'', organizer_register:false, school_register:false, solo_register:false, schoolDeadline:false, schoolDeadlineText:'' };
+  function add(key, kind, quote, v, note){
+    if (!quote || out.some(o => o.key === key)) return;
+    out.push({ key:key, label:CAT_LABEL[key], kind:kind, quote:quote, note:note || '', v: Object.assign({}, EMPTY, v || {}) });
+  }
+
+  const SCHOOL_RE = /(本校|我校|本校区|全校|全院|相关高校|全国高校|各高校)/;
+  const schoolQ = s.find(x => SCHOOL_RE.test(x) && /(面向|限|对象|适用|参赛)/.test(x));
+  if (schoolQ){
+    const scope = (schoolQ.match(SCHOOL_RE) || [''])[0];
+    add('school', /优先/.test(schoolQ) ? 'preference' : 'hard', schoolQ, { scope: scope || '原文说法' }, '学校范围按原文表述核对。');
+  }
+
+  const LEVEL_RE = /(本科生|本科|专科|高职高专|研究生|硕士|博士|大一|大二|大三|大四|在校生)/;
+  const levelClauses = s.filter(x => LEVEL_RE.test(x));
+  const hardLevelClauses = levelClauses.filter(x => !/优先/.test(x));
+  const prefLevelClauses = levelClauses.filter(x => /优先/.test(x));
+  const levelQ = hardLevelClauses[0] || prefLevelClauses[0];
+  if (levelQ){
+    // 学历词可能被顿号拆散（如「研究生、本科及高职高专学生」），按命中的分句取并集
+    const src = hardLevelClauses.length ? hardLevelClauses : prefLevelClauses;
+    const degrees = [];
+    src.forEach(cl => {
+      if (/本科/.test(cl) && degrees.indexOf('本科') < 0) degrees.push('本科');
+      if (/(专科|高职|高专)/.test(cl) && degrees.indexOf('专科') < 0) degrees.push('专科');
+      if (/(研究生|硕士|博士)/.test(cl) && degrees.indexOf('研究生') < 0) degrees.push('研究生');
+    });
+    const grades = ['大一','大二','大三','大四'].filter(g => src.some(cl => cl.indexOf(g) >= 0));
+    const prefNote = (hardLevelClauses.length && prefLevelClauses.length) ? prefLevelClauses[0] : '';
+    add('level', hardLevelClauses.length ? 'hard' : 'preference', levelQ, { degrees:degrees, grades:grades, prefNote:prefNote },
+      hardLevelClauses.length ? (prefNote ? '学历年级按硬性表述核对；另有优先表述单独提示。' : '学历年级按原文关键词核对。') : '原文为优先表述，只作提示，不作淘汰依据。');
+  }
+
+  const mAny = pick(s, /专业不限/);
+  const mVague = pick(s, /(相关专业|有关专业|专业方向|设计类|信息类|计算机类|艺术类)/);
+  const mList = pick(s, /(专业[:：]|视觉传达|软件工程|机械|财经|外语|法学|医学)/);
+  if (mAny) add('major','hard', mAny, { noMajorLimit:true }, '原文明确写专业不限。');
+  else if (mVague) add('major','verify', mVague, { vagueMajor:true }, '原文没有列专业清单，保留疑问。');
+  else if (mList) add('major','hard', mList, { explicitMajor:true, majors:[] }, '本地摘录未能拆出完整专业清单，请对照原文。');
+
+  // 报名方式：严格区分四种原文含义
+  // 个人或双人(明确允许1—2人) / 仅限个人(团队不符) / 可个人报名(只确认个人, 组队待确认) / 分个人组团队组
+  const REG_PAIR_RE = /(个人或双人|个人与双人|单人或双人|双人报名|个人或两人|单人或两人|可双人|个人或2人)/;
+  const REG_GROUP_RE = /(个人或团队|个人和团队|个人组|团队组|团体组)/;
+  const REG_SOLO_ONLY_RE = /(仅限个人|仅限单人|只限个人|仅可个人|只能个人|以个人为单位|个人单独参赛|单独参赛)/;
+  const REG_SOLO_OK_RE = /(可个人报名|可以个人报名|个人报名|可单独报名|可个人参赛|个人参赛|可以个人|可个人)/;
+  function isSoloOnlyClause(x){
+    if (NEG_RE.test(x) || !/个人/.test(x) || /双人|两人|团队/.test(x)) return false;
+    return REG_SOLO_ONLY_RE.test(x) || /^仅/.test(x) || /仅限|只能|只限/.test(x);
+  }
+  const noSoloQ = s.find(x => NEG_RE.test(x) && /个人/.test(x));
+  const onlyTeamQ = s.find(x => /(须组队|必须组队|以团队形式|团队形式报名|以队伍形式|只接受团队|仅限团队)/.test(x) && !NEG_RE.test(x));
+  const groupQ = s.find(x => REG_GROUP_RE.test(x) && !NEG_RE.test(x));
+  const pairQ = s.find(x => REG_PAIR_RE.test(x) && !NEG_RE.test(x));
+  const soloOnlyQ = s.find(isSoloOnlyClause);
+  const soloOkQ = s.find(x => REG_SOLO_OK_RE.test(x) && !NEG_RE.test(x) && !isSoloOnlyClause(x));
+  if (groupQ) add('regMethod','hard', groupQ, { mode:'team_and_solo_groups' }, '原文分设个人组与团队组，按你选的组别判断。');
+  else if (pairQ) add('regMethod', /优先/.test(pairQ) ? 'preference' : 'hard', pairQ, { mode:'solo_or_pair', min:1, max:2 }, '原文明写个人或双人，1—2人（含两端）均符合。');
+  else if (soloOnlyQ) add('regMethod', /优先/.test(soloOnlyQ) ? 'preference' : 'hard', soloOnlyQ, { mode:'solo_only', min:1, max:1 }, '原文明写仅限个人，团队不符合。');
+  else if (noSoloQ) add('regMethod','hard', noSoloQ, { mode:'team_only', min:null, max:null }, '原文不接受个人报名，按团队报名判断，人数以简章区间为准。');
+  else if (onlyTeamQ) add('regMethod','hard', onlyTeamQ, { mode:'team_only' }, '原文要求以团队形式报名。');
+  else if (soloOkQ) add('regMethod', /优先/.test(soloOkQ) ? 'preference' : 'hard', soloOkQ, { mode:'solo_allowed' }, '原文只确认可个人报名；是否允许两人及以上组队需向主办方确认。');
+
+  const teamQ = s.find(x => /(每队|每支队伍|参赛队由|组队要求|\d+\s*[—\-–~至到]\s*\d+\s*(?:人|名)|人参加|\d+\s*(?:人|名)一组)/.test(x) && x.indexOf('个人') === -1);
+  if (teamQ){
+    let min = null, max = null;
+    const range = teamQ.match(/(\d+)\s*[—\-–~至到]\s*(\d+)\s*(?:人|名)/);
+    if (range){ min = Number(range[1]); max = Number(range[2]); }
+    else {
+      const le = teamQ.match(/(不超过|不多于|最多|至多)\s*(\d+)\s*人/);
+      const ge = teamQ.match(/(至少|不少于|不低于)\s*(\d+)\s*人/);
+      const one = teamQ.match(/(\d+)\s*人/);
+      if (le) max = Number(le[2]);
+      if (ge) min = Number(ge[2]);
+      if (!le && !ge && one){ min = Number(one[1]); max = Number(one[1]); }
+    }
+    add('teamSize', /优先/.test(teamQ) ? 'preference' : 'hard', teamQ, { min:min, max:max },
+      (min !== null || max !== null) ? '人数区间包含两端端点。' : '原文提到组队但没有可核对的数字。');
+  }
+
+  const dMatches = s.filter(x => DEADLINE_RE.test(x));
+  if (dMatches.length){
+    const dQ = dMatches.find(x => /\d+\s*月/.test(x) && !isHeading(x)) || dMatches.find(x => /\d/.test(x)) || dMatches[0];
+    const hasNum = /\d/.test(dQ);
+    const year = /\d{4}\s*年/.test(dQ);
+    const clock = /(\d{1,2})\s*[:：]\s*\d{2}|\d{1,2}\s*点/.test(dQ);
+    const v = { hasDate:hasNum, dateText:dQ, missingYear: hasNum && !year, missingClock: hasNum && !clock };
+    if (!hasNum) v.ask = '老师您好，简章里没有写明本届报名的起止时间，请问报名什么时候截止？';
+    else if (v.missingYear) v.ask = '老师您好，简章里写的是「' + dQ + '」，请问指的是哪一年？';
+    else if (v.missingClock) v.ask = '老师您好，简章里写的截止时间没有具体时刻，请问当天几点截止？';
+    add(TIME_KEY, (hasNum && (v.missingYear || v.missingClock)) ? 'verify' : 'hard', dQ, v,
+      hasNum ? '只在年月日时刻都明确时才计算截止状态。' : '原文没有给出可用日期，不计算截止状态。');
+  }
+
+  // 报名主体：学校统一报名 / 个人自行报名，用于「报名下一步」
+  const SCHOOL_REG_RE = /(由学校|学校统一报名|以学校为单位|通过学校|学校教务|所在学校统一|学院统一|教务处报名|校内报名)/;
+  const SOLO_REG_RE = /(个人参赛|个人报名|以个人为单位|个人单独报名|自行报名|自主报名|在官网报名|在竞赛官网注册)/;
+  const schoolRegQ = s.find(x => SCHOOL_REG_RE.test(x));
+  const soloRegQ = s.find(x => SOLO_REG_RE.test(x) && !SCHOOL_REG_RE.test(x));
+  let regCond = out.find(o => o.key === 'regMethod');
+  if (!regCond && (schoolRegQ || soloRegQ)){
+    add('regMethod','hard', (schoolRegQ || soloRegQ), { mode:'unknown' }, '原文说明了报名主体，按此判断个人还是团队报名。');
+    regCond = out.find(o => o.key === 'regMethod');
+  }
+  if (regCond){
+    if (schoolRegQ){ regCond.v.school_register = true; regCond.v.organizer_register = true; }
+    if (soloRegQ) regCond.v.solo_register = true;
+  }
+  // 本校材料截止：原文若单列「校内/本校截止」早于官方截止
+  const sdQ = s.find(x => /(校内|本校|学校).{0,8}(截止|截至|截止日|提交截止)/.test(x));
+  if (sdQ){
+    const tCond = out.find(o => o.key === TIME_KEY);
+    if (tCond){ tCond.v.schoolDeadline = true; tCond.v.schoolDeadlineText = sdQ; }
+  }
+
+  const used = out.map(o => o.quote);
+  const otherQ = s.find(x => /(须|需|应当|必须|不得|禁止|需要)/.test(x) && used.indexOf(x) === -1 && !isHeading(x));
+  if (otherQ){
+    add('other', /优先/.test(otherQ) ? 'preference' : 'verify', otherQ,
+      { ask:'老师您好，简章里写「' + otherQ + '」，请问这一条的具体标准是什么？' },
+      '这条需要你确认自己是否符合，或向主办方询问。');
+  }
+
+  out.forEach(c => { c.quoteOk = verifyQuote(c.quote, comp.text); });
+  return out;
+}
+
+/* SECTION: extraction orchestration */
+async function extractOne(id, mode){
+  const comp = state.comps.find(c => c.id === id);
+  if (!comp) return;
+  comp.status = 'analyzing'; comp.error = '';
+  renderComps();
+  try {
+    let conds;
+    if (mode === 'ai'){
+      const raw = await callAI(aiEffectiveCfg(), buildPrompt(comp));
+      conds = aiCondsToModel(extractJsonArray(raw), comp);
+      if (!conds.length) throw new Error('接口返回的条件列表为空');
+      comp.source = 'ai';
+    } else {
+      conds = localExtract(comp);
+      comp.source = 'local';
+    }
+    comp.conds = conds;
+    comp.status = 'ready';
+    if (!conds.length){ comp.status = 'failed'; comp.error = '没有从原文里摘录到可核对的条件，请检查粘贴的内容'; }
+  } catch(e){
+    comp.status = 'failed';
+    comp.error = (e && e.message) ? e.message : String(e);
+  }
+  renderComps();
+}
+
+function validateInputs(){
+  let ok = true, firstMissing = '';
+  state.comps.forEach(c => {
+    c.errName = !c.name.trim();
+    c.errText = !c.text.trim();
+    if (c.errName || c.errText){
+      ok = false;
+      if (!firstMissing) firstMissing = c.errName ? '比赛名称' : '简章原文';
+    }
+  });
+  return { ok:ok, firstMissing:firstMissing };
+}
+
+async function startExtract(){
+  if (state.analyzing){ toast('正在分析中，请勿重复提交'); return; }
+  const v = validateInputs();
+  renderComps();
+  if (!v.ok){ toast('需要补充：' + v.firstMissing); return; }
+
+  const targets = state.comps.filter(c => c.status !== 'ready');
+  if (!targets.length){ buildForm(); show('form'); return; }
+
+  if (!aiConfigured()){ $('maskMode').classList.add('show'); return; }
+  await runExtract('ai', targets);
+}
+$('mCancel').addEventListener('click', () => $('maskMode').classList.remove('show'));
+$('mAi').addEventListener('click', () => { $('maskMode').classList.remove('show'); openAiModal(); });
+$('mLocal').addEventListener('click', async () => {
+  $('maskMode').classList.remove('show');
+  await runExtract('local', state.comps.filter(c => c.status !== 'ready'));
+});
+
+async function runExtract(mode, targets){
+  if (!targets.length){ buildForm(); show('form'); return; }
+  state.analyzing = true;
+  const btn = $('btnExtract');
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> 正在提取';
+  const slot = $('progressSlot');
+  clearNode(slot);
+  const bar = h('div','row'); bar.style.cssText = 'margin-top:12px';
+  const label = h('span','muted','正在提取…');
+  const wrap = h('div','bar'); wrap.style.cssText = 'flex:1 1 160px;min-width:120px';
+  wrap.appendChild(h('i'));
+  bar.appendChild(label); bar.appendChild(wrap); slot.appendChild(bar);
+  const fill = wrap.firstChild;
+
+  for (let i = 0; i < targets.length; i++){
+    label.textContent = '正在提取第 ' + (i + 1) + ' / ' + targets.length + ' 份' + (mode === 'ai' ? '（已请求你配置的 AI 服务）…' : '（本地规则）…');
+    await extractOne(targets[i].id, mode);
+    fill.style.width = Math.round((i + 1) / targets.length * 100) + '%';
+  }
+  label.textContent = '提取完成';
+  setTimeout(() => clearNode(slot), 900);
+
+  state.analyzing = false;
+  btn.disabled = false; btn.textContent = '提取报名条件';
+
+  const failed = state.comps.filter(c => c.status === 'failed');
+  if (failed.length === state.comps.length){ toast('没有提取成功，输入都还在，可以重试'); return; }
+  if (failed.length) toast('有 ' + failed.length + ' 份失败，其余结果照常给出，失败的可单独重试');
+  state.comps = state.comps.filter(c => c.status === 'ready');
+  buildForm();
+  show('form');
+}
+
+/* SECTION: feed data (可维护的比赛列表) */
+// 维护方式一：改 SEED_FEED 里的记录后重新发布网页（升级时同步改 SEED_VERSION）。
+// 维护方式二：在页面「数据管理」里配置来源地址，或导入 JSON 文件。
+// 字段：name 名称 / edition 届次 / organizer 主办方 / deadlineText 原文时间表述 / deadlineAt 可算时刻(ISO,无则null)
+//       url 官方公告链接(去重键) / checkedAt 核对日期(ISO) / rules 报名条件原文 / quoteSource 原句出处 / demo 是否虚构演示
+const FEED_AUTO_CHECK = true;   // 打开网页时自动核对来源，每天最多一次
+// 自动更新清单：部署 GitHub Actions 后，把下面换成你仓库 competitions.json 的 raw 地址
+// 形如 https://raw.githubusercontent.com/<你的用户名>/<仓库名>/main/competitions.json
+// 网页每天打开时自动读取该清单更新；读取失败则保留上次数据。没有官方链接的记录不进清单，提取不到的字段标"待核实"。
+const FEED_DEFAULT_SRC = 'https://raw.githubusercontent.com/masiyu2026/campus-competitions/main/competitions.json';
+const SEED_VERSION = '2026-12-10-r6';
+const SEED_FEED = {
+  generatedAt: '2026-12-09T21:00:00+08:00',
+  note: '内置均为真实赛事记录，且报名或作品提交截止在 2026-12-09 之后、当前仍可报名。官方公告/学校正文已逐字核对的标「已核对官方公告」，官网为动态页或PDF未逐字复核、或存在来源冲突的标「待核实」（核对日期 2026-12-09 见各卡片）。',
+  records: [
+    {
+      name:'蓝桥杯全国大学生软件和信息技术大赛', edition:'第十八届',
+      organizer:'蓝桥杯全国大学生软件和信息技术大赛组委会（指导单位：中国软件行业协会）',
+      deadlineText:'报名时间：2026年10月8日10:00—2026年12月18日14:00', deadlineAt:'2026-12-18T14:00:00+08:00',
+      url:'https://dasai.lanqiao.cn/pages/v7/dasai/competition/individual_competition.html',
+      checkedAt:'2026-12-08T20:45:00+08:00', demo:false, verified:true,
+      quoteSource:'蓝桥杯大赛官网个人赛页面（参赛对象、参赛方式与报名时间）',
+      rules:'第十八届蓝桥杯全国大学生软件和信息技术大赛\n参赛对象：具有正式学籍的在校全日制研究生、本科及高职高专学生(以报名时状态为准)。\n参赛形式：以个人为单位进行比赛。\n人数及方式：以学校为单位报名。各参赛学校需为每位参赛选手配备一名指导教师，每名选手的指导教师最多一名。\n组别说明：研究生只能报研究生组；985、211本科生只能报大学A组及以上组别；其它院校本科生可自行选择报大学B组及以上组别；高职高专院校可报大学C组/职业院校组或自行选择任意组别。\n报名时间：2026年10月8日10:00—2026年12月18日14:00。'
+    },
+    {
+      name:'全国大学生信息安全竞赛·长城杯邀请赛（防护赛）', edition:'第二十届（长城杯第四届）',
+      organizer:'中国信息安全测评中心（全国大学生信息安全竞赛组织委员会）',
+      deadlineText:'初赛报名截止：2026年12月13日24时', deadlineAt:'2026-12-14T00:00:00+08:00',
+      url:'https://www.itsec.gov.cn/zxxw/202611/t20261112_282181.html',
+      checkedAt:'2026-12-08T20:45:00+08:00', demo:false, verified:false,
+      quoteSource:'中国信息安全测评中心官网新闻《第二十届全国大学生信息安全竞赛相关通知》，报名要求细则见官网PDF附件，下列原句取自通知要点、未逐字复核PDF原件',
+      rules:'第二十届全国大学生信息安全竞赛（暨第四届长城杯邀请赛）通知\n参赛对象：全国高校全日制在校本科生、研究生。\n组队方式：团队参赛，每队不超过4人，每队指导教师不超过2人。\n报名方式：以团队为单位在竞赛官网注册报名。\n初赛报名截止：2026年12月13日24时。'
+    },
+    { name:'全国大学生生命科学竞赛（科学探究类）', edition:'第十二届（2026—2027年度）', organizer:'全国大学生生命科学竞赛委员会', deadlineText:'网络报名截止：2027年1月15日，截止时间均为当天24点。', deadlineAt:'2027-01-16T00:00:00+08:00',
+      url:'https://www.csust.edu.cn/jwc/info/1101/8262.htm', checkedAt:'2026-12-09T20:00:00+08:00', demo:false, verified:true,
+      quoteSource:'长沙理工大学教务处转发组委会《第十二届全国大学生生命科学竞赛（科学探究类）通知》正文，报名官网culsc.cn为动态站点未能逐字读取',
+      rules:'第十二届全国大学生生命科学竞赛（科学探究类）\n参赛对象：全日制各类高等院校在校本科生，参赛资格由所在学校确认，报名时须为在校生。\n组队方式：每队由不超过5名学生组成，1—2名指导老师；每位学生当届只参加1队。\n报名方式：通过竞赛官方网站 www.culsc.cn 以团队形式网络报名。\n2026年8月1日开始网络报名，2027年1月15日网络报名截止，截止时间均为当天24点。' },
+    { name:'中国大学生机械工程创新创意大赛·精雕杯毕业设计大赛', edition:'第十届', organizer:'中国机械工程学会', deadlineText:'参赛题目征集截止：2026年12月25日（由学校提交，非学生报名）；学生作品提交拟定2027年5月上旬', deadlineAt:null,
+      url:'https://sme.swjtu.edu.cn/info/1097/67341.htm', checkedAt:'2026-12-09T20:00:00+08:00', demo:false, verified:true,
+      quoteSource:'西南交通大学机械工程学院转发中国机械工程学会第十届"精雕杯"毕业设计大赛通知正文（盖章版为PDF未逐字核验）；本赛由学校统一选题报送，学生侧无独立报名截止',
+      rules:'中国大学生机械工程创新创意大赛第十届"精雕杯"毕业设计大赛\n参赛单位：限中国机械行业卓越工程师教育联盟内高校会员。\n参赛对象：本科生毕业设计；参赛学生专业及题目应属于机械类相关专业，题目必须源于企业。\n组队方式：个人题目由1名本科生独立完成；团队题目由2—4名本科生共同完成。\n报名方式：由联盟高校统一向大赛评审委员会提交题目/作品，学生无个人官网报名入口。' },
+    { name:'第十七届全国大学生电子商务"创新、创意及创业"挑战赛', edition:'第十七届（2026—2027赛季）', organizer:'全国大学生电子商务"创新、创意及创业"挑战赛组织委员会（教育部高等学校电子商务类专业教学指导委员会）', deadlineText:'参赛团队官网报名截止：2027年1月20日（逾期系统关闭，无法补报）', deadlineAt:'2027-01-21T00:00:00+08:00',
+      url:'http://www.3chuang.net', checkedAt:'2026-12-09T21:00:00+08:00', demo:false, verified:true,
+      quoteSource:'官网 www.3chuang.net；截止时间与 3-5 人人数条款经江西财经大学创新创业学院校赛通知 https://cyjy.jxufe.edu.cn/news-show-1377.html 与辽宁传媒学院通知 https://www.lncu.edu.cn/cxcyxy/29320.html 两处正文交叉核对一致',
+      rules:'第十七届全国大学生电子商务"创新、创意及创业"挑战赛\n参赛对象：经教育部批准设立的普通高等学校全日制在校大学生（含专科、本科、硕士、博士），专业不限。\n组队方式：参赛团队包括 3—5 名学生，其中一名为队长；可有 0—2 名高校指导老师、0—2 名企业指导老师；系统限定团队学生成员数不得少于 3 人、不得多于 5 人。\n报名方式：由团队学生队长代表参赛团队在三创赛官网 www.3chuang.net 统一注册并提交，每队一个账号，经校管理员审核。\n参赛团队官网报名截止时间：2027年1月20日（逾期系统关闭，无法补报）。' },
+    { name:'第十二届中国高校计算机大赛—团体程序设计天梯赛', edition:'第十二届（2027赛季）', organizer:'全国高等学校计算机教育研究会', deadlineText:'报名自 2026年11月20日开启；AI辅助编程赛与普及赛截止 2027年3月6日，独立编程赛截止 2027年3月21日', deadlineAt:'2027-03-21T23:59:00+08:00',
+      url:'https://uep.pintia.cn/', checkedAt:'2026-12-09T21:00:00+08:00', demo:false, verified:true,
+      quoteSource:'官方报名入口 uep.pintia.cn；报名起止与每队人数取自哈尔滨华德学院转发教务处通知正文 http://cst.hitwh.edu.cn/2026/1202/c371a223480/page.psp',
+      rules:'第十二届中国高校计算机大赛—团体程序设计天梯赛（GPLT）\n参赛对象：全国高校在册本科生、专科生，面向各专业在校学生，不限专业。\n组队方式：每队最多 10 人，队员须为本校在册本科生或专科生，至少配 1 名本校正式教师担任教练。\n报名方式：各校指定管理员统一办理，入口 https://uep.pintia.cn/team-reg?t=gplt。\n报名自 2026 年 11 月 20 日开启，AI辅助编程赛与普及赛报名截止 2027 年 3 月 6 日，独立编程赛截止 2027 年 3 月 21 日。' },
+    { name:'第九届全国大学生网络文化节', edition:'第九届（教思政厅函〔2026〕25号）', organizer:'教育部思想政治工作司、宣传教育中心（中国大学生在线）', deadlineText:'征集时间：即日起至 2027年3月15日', deadlineAt:'2027-03-16T00:00:00+08:00',
+      url:'https://dxs.moe.gov.cn/zx/a/hd_wlwhj_hdgg/261120/2060497.shtml', checkedAt:'2026-12-09T21:00:00+08:00', demo:false, verified:true,
+      quoteSource:'教育部中国大学生在线官网活动公告正文（征集时间与参赛范围逐字核对）',
+      rules:'第九届全国大学生网络文化节\n参赛对象：全国高校全日制在校学生，不限学校、年级与专业。\n作品形式：8 个赛道，含网语青年说（评论/文学）、短剧话时代、微电影、摄影、动漫、书画、诵读、网络文化 works 等，个人参赛或团队参赛均可。\n报名方式：登录活动官网 https://dxs.moe.gov.cn/zx/hd/wlwhj/ 自荐投稿，或由学校、省级教育行政部门推荐报送。\n征集时间：即日起至 2027 年 3 月 15 日。' },
+    { name:'第二十届"挑战杯"全国大学生课外学术科技作品竞赛（哲学社会科学类社会调查报告）', edition:'第二十届（2027年）', organizer:'共青团中央、教育部、中国科协、全国学联', deadlineText:'校内报送截止：2027年1月15日 12:00；竞赛时间 2026年11月—2027年4月（各校截止不一）', deadlineAt:'2027-01-16T00:00:00+08:00',
+      url:'https://www.tiaozhanbei.net', checkedAt:'2026-12-09T21:00:00+08:00', demo:false, verified:false,
+      quoteSource:'组委会官网 www.tiaozhanbei.net；全国通知正文未能逐字打开，年级与人数条款取自郑州轻工业大学团委通知 https://tw.zzuli.edu.cn/2026/1123/c3494a364292/page.htm 与上海第二工业大学校团委通知 https://www.sspu.edu.cn/2026/1124/c2965a173955/page.htm，各校截止日以本校通知为准',
+      rules:'第二十届"挑战杯"全国大学生课外学术科技作品竞赛\n参赛对象：凡在 2027 年 6 月 1 日以前正式注册的全日制非成人教育的在校本科生、硕士研究生（不含在职研究生）均可申报；博士研究生只能参加课外科技作品竞赛专项。\n赛道组别：自然科学类学术论文（含机械与控制、信息技术、能源化工等）、哲学社会科学类社会调查报告（围绕经济、政治、文化、社会、生态文明建设五个组别）、科技发明制作。\n人数规则：申报个人作品的，合作者必须是学生且不得超过 2 人；作者超过 3 人的项目须申报集体作品，集体作品作者均须为学生且总人数不超过 8 人；每件作品可由不超过 3 名教师指导。\n报名方式：登录 www.tiaozhanbei.net 或校内团委系统申报，通过校赛逐级推荐。\n各校校内报名截止不一，如 2027 年 1 月 4 日、1 月 15 日等。' },
+    { name:'第二十二届全国大学生文学作品大赛', edition:'第二十二届', organizer:'中国诗歌学会、湖北省散文学会（赛事平台 www.olpk.net）', deadlineText:'作品投稿截止：2027年3月31日（各校/院校内报送时间较早，以本校通知为准）', deadlineAt:'2027-04-01T00:00:00+08:00',
+      url:'http://www.olpk.net', checkedAt:'2026-12-09T21:00:00+08:00', demo:false, verified:false,
+      quoteSource:'赛事官网 www.olpk.net 动态页未能逐字读取；参赛组别与个人投稿方式取自中南财经政法大学新闻与文化传播学院转发通知 https://xwcb.zuel.edu.cn/2026/0930/c6951a440267/page.htm（该校校内提交截止为 2026-12-15，全国投稿截止未能核实）',
+      rules:'第二十二届全国大学生文学作品大赛\n参赛对象：全国高校在校专科生、本科生、研究生，分大专组、本科组、研究生组。\n作品要求：散文、诗歌、小说、评论、报告文学等文体不限，须为未公开发表的原创作品；每人可提交多篇。\n报名方式：个人向赛事平台 www.olpk.net 投稿，多数高校由所在学院统一推荐汇总。\n注：各校校内报送截止日期差异较大，请以本校通知为准。' },
+    { name:'未来设计师·全国高校数字艺术设计大赛（NCDA）', edition:'第15届（2027赛季）', organizer:'未来设计师全国高校数字艺术设计大赛组织委员会', deadlineText:'非命题第一单元作品提交截止 2027年5月5日 24:00；第二单元截止 2027年6月20日 24:00', deadlineAt:'2027-05-06T00:00:00+08:00',
+      url:'https://www.ncda.org.cn/dsjs/dssz/', checkedAt:'2026-12-09T21:00:00+08:00', demo:false, verified:true,
+      quoteSource:'大赛官网第15届赛事说明页与推荐公告页 https://www.ncda.org.cn/dsjs/tjgg/ 正文（赛道划分、作者人数与提交时间逐字核对）',
+      rules:'第15届未来设计师·全国高校数字艺术设计大赛（NCDA）\n参赛对象：在读研究生、本科生、专科生、教师及在华留学生，分组评审；为全国普通高校大学生竞赛排行榜内赛事。\n赛道：AIGC、视觉传达、动画与数字媒体、交互设计、人居环境、工业产品、时尚设计、游戏、造型艺术等。\n人数规则：平面类/服饰类/环艺类/造型类/网页类/H5类单件（系列）作品作者不超过 3 名（含3名）；视频类/动画类/交互类/游戏类不超过 6 名（含6名）；所有单件作品指导教师不超过 2 名。\n报名方式：由二级学院/系作为参赛单位统一组织报名，官网"院校报名"获取 ID 后学生注册绑定上传，不接受个人单独报名。\n提交时间：第一单元截止 2027 年 5 月 5 日 24:00，第二单元截止 2027 年 6 月 20 日 24:00（校方审核分别 5 月 8 日、6 月 25 日）。' },
+    { name:'中国好创意暨全国数字艺术设计大赛（3C大赛）', edition:'第21届（常规赛）', organizer:'中国创意产业联盟、中国好创意暨全国数字艺术设计大赛组织委员会', deadlineText:'报名及截稿：2026年10月20日—2027年5月31日 17:00（系统关闭）', deadlineAt:'2027-05-31T17:00:00+08:00',
+      url:'https://www.cdec.org.cn/articleDetail/2363', checkedAt:'2026-12-09T21:00:00+08:00', demo:false, verified:true,
+      quoteSource:'大赛官网第21届常规赛通知正文（起止时间、参赛组别与投稿类别逐字核对）',
+      rules:'第21届中国好创意暨全国数字艺术设计大赛（3C大赛）常规赛\n参赛对象：全国普通高校及高职院校在校学生与教师，免费参赛、免费版权存证；分高职组、本科组、研究生组、教师单元单独计算。\n赛道：数字艺术、数字设计、数字创意、数字媒体、数字技术等相关，设 24 个投稿类别，跨学科多专业。\n人数规则：通知正文写明"每个参赛者或同一团队每个类别限投 10 件、常规赛合计不超过 24 件"，团队具体人数上限未在正文标注（待向组委会核实）。\n报名方式：在官网 www.cdec.org.cn 统一注册，通过投稿平台 contest.cdec.org.cn 上传作品。\n报名及截稿时间：2026 年 10 月 20 日至 2027 年 5 月 31 日 17:00 止。' },
+    { name:'米兰设计周—中国高校设计学科师生优秀作品展', edition:'第十一届（2027）', organizer:'米兰设计周中国高校设计学科师生优秀作品展组织委员会', deadlineText:'线上报名与作品提交：2026年10月—2027年4月（校级通知写明截止 2027年3月31日）', deadlineAt:'2027-03-31T23:59:00+08:00',
+      url:'https://www.milan-aap.org.cn', checkedAt:'2026-12-09T21:00:00+08:00', demo:false, verified:false,
+      quoteSource:'大赛官网 www.milan-aap.org.cn 已确认可访问但为动态渲染页、未能逐字读取正文；报名窗口与截止日取自辽宁传媒学院创新创业学院转发通知 https://www.lncu.edu.cn/cxcyxy/29098.html',
+      rules:'第十一届米兰设计周—中国高校设计学科师生优秀作品展\n参赛对象：高校设计学科师生，设本科生组（在校及五年内毕业本科）、专科生组（在校及五年内毕业专科）、高校教师组。\n赛道：视觉传达、产品、环境、时尚、工艺美术、数字媒体、数字摄影、虚拟IP、城市景观、建筑，另设论文类。\n人数规则：支持个人或团队参赛，无强制组队人数限制，可同时申报多个赛道。\n报名方式：通过大赛官网 www.milan-aap.org.cn 完成注册、报名及作品提交。\n线上报名与作品提交：2026 年 10 月至 2027 年 4 月。' },
+    { name:'全国高校商业精英挑战赛·会计与商业管理案例竞赛', edition:'第十四届（2027）', organizer:'中国国际贸易促进委员会商业行业委员会', deadlineText:'校赛报名（递交登记表）截止：2026年12月30日', deadlineAt:'2026-12-30T23:59:00+08:00',
+      url:'https://ssyth.cubec.org.cn', checkedAt:'2026-12-09T21:00:00+08:00', demo:false, verified:true,
+      quoteSource:'赛事一体化平台 ssyth.cubec.org.cn；报名截止、专业与人数条款取自长沙理工大学教务处通知正文 https://www.csust.edu.cn/jwc/info/1101/8470.htm',
+      rules:'2027 年第十四届全国高校商业精英挑战赛·会计与商业管理案例竞赛\n参赛对象：会计学、财务管理等专业或相关专业的全日制在校大学生（含研究生），分本科组、研究生组。\n组队方式：每个团队由 3 至 5 名全日制在校大学生和 1 至 2 名辅导教师组成，每名学生只能参加 1 个团队，不可跨校组队。\n报名方式：校内递交登记表报名，逐级参加知识赛→校赛→全国预选赛。\n2026 年 12 月 30 日前，参赛团队递交登记表进行校赛报名。' },
+    { name:'全国高校商业精英挑战赛·物流与供应链竞赛', edition:'第十四届（2027）', organizer:'中国国际贸易促进委员会商业行业委员会', deadlineText:'院校登记表报送截止：2027年4月19日前（知识赛组织至 2027年4月12日）', deadlineAt:'2027-04-19T23:59:00+08:00',
+      url:'https://ssyth.cubec.org.cn', checkedAt:'2026-12-09T21:00:00+08:00', demo:false, verified:true,
+      quoteSource:'赛事一体化平台 ssyth.cubec.org.cn；日程、专业与人数条款取自共青团河北大学委员会 2026-11-26 通知正文 https://tuanwei.hbu.edu.cn/contents/541/15825.html',
+      rules:'2027 年全国高校商业精英挑战赛·物流与供应链竞赛（第十四届）\n参赛对象：本科及高职高专院校学生，分本科组、高职高专组，不可跨校组队。\n专业方向：学习工商管理、物流管理、供应链管理、物流工程、电子商务、邮政与快递类等专业（方向）或相关专业（方向）。\n组队方式：每个团队由 3 至 5 名选手和 1 至 2 名辅导教师组成，参赛选手不可交叉组队。\n报名方式：由院校负责人在赛事一体化平台统一报名。\n2026 年 9 月上旬至 2027 年 4 月 12 日各院校组织知识赛，院校登记表 2027 年 4 月 19 日前报送。' },
+    { name:'全国高校商业精英挑战赛·品牌策划竞赛', edition:'第十五届（2027）', organizer:'中国国际贸易促进委员会商业行业委员会', deadlineText:'品牌策划赛道报名截止：2027年3月5日前；数字营销赛道：2027年2月24日前', deadlineAt:'2027-03-05T23:59:00+08:00',
+      url:'https://ssyth.cubec.org.cn', checkedAt:'2026-12-09T21:00:00+08:00', demo:false, verified:false,
+      quoteSource:'赛事一体化平台 ssyth.cubec.org.cn；赛道截止日与人数取自长沙理工大学教务处通知正文 https://www.csust.edu.cn/jwc/info/1101/8478.htm，专业范围该校通知未限定（待核实）',
+      rules:'2027 年第十五届全国高校商业精英挑战赛·品牌策划竞赛（含数字营销赛道）\n参赛对象：全日制在校学生（本科、研究生）；通知未限定具体专业。\n组队方式：每个团队由 3-5 名参赛选手和 1-2 名指导教师组成，选手不可跨队、不可跨校组队，教师可带多队但不可跨校。\n报名方式：由院校负责人在赛事一体化平台 ssyth.cubec.org.cn 报名。\n品牌策划赛道截止 2027 年 3 月 5 日前，数字营销赛道截止 2027 年 2 月 24 日前。' },
+    { name:'全国大学生节能减排社会实践与科技竞赛', edition:'第二十届（2027年）', organizer:'教育部高等教育司（全国大学生节能减排社会实践与科技竞赛委员会），中南大学承办全国总决赛', deadlineText:'校赛作品提交：2026年12月22日—2027年2月26日', deadlineAt:'2027-02-26T23:59:00+08:00',
+      url:'http://www.jienengjianpai.org', checkedAt:'2026-12-09T21:00:00+08:00', demo:false, verified:true,
+      quoteSource:'竞赛官网 www.jienengjianpai.org；作品提交窗口、跨专业与人数条款取自北京科技大学教务处教通知〔2026〕181号正文 https://jwc.ustb.edu.cn/pub/jwc/tztg/716ae33cc0024a19bb3a2448af9df7eb.htm',
+      rules:'第二十届全国大学生节能减排社会实践与科技竞赛\n参赛对象：全国高校专科、本科、硕士及博士研究生（含港澳台，不含在职）；以学校为单位参赛，部分学校限高年级本科生（如北科大要求全日制二年级及以上本科生）。\n专业：学院、专业和年级不限，鼓励跨年级、跨专业组队。\n组队方式：必须以小组形式参赛，每组最多不超过 7 人（含项目负责人），指导教师不超过 3 名（其中须有一位交叉学科指导教师）。\n报名方式：在学校教务处竞赛管理系统认证后填报队伍信息，并上传申报表与汇总表，由学校统一报送。\n作品提交时间：2026 年 12 月 22 日至 2027 年 2 月 26 日。' },
+    { name:'第六届全国大学生化学实验创新设计大赛', edition:'第六届（2027）', organizer:'教育部高等学校化学教育研究中心、中国化学会（总决赛由北京大学承办）', deadlineText:'赛区报名确认与作品提交截止：2027年3月20日（校内选拔节点各校较早）', deadlineAt:'2027-03-20T23:59:00+08:00',
+      url:'https://cid.nju.edu.cn/', checkedAt:'2026-12-09T21:00:00+08:00', demo:false, verified:true,
+      quoteSource:'全国官网通知 https://cid.nju.edu.cn/redirectActionxwgl/detail/317 正文；赛区与人数细则取自西北农林科技大学化学与药学院通知 https://hxyyxy.nwafu.edu.cn/tzggxyB/5162b499775c437fb2ccf955302363a2.htm',
+      rules:'第六届全国大学生化学实验创新设计大赛\n参赛对象：全国普通高等院校全日制在校本科生（各年级），分东北、华北、华东、华中、华南、西北、西南七个赛区。\n专业：化学及近化学类专业（含生物化工、制药、环境化学方向）。\n组队方式：新创实验、改进实验、科普实验赛道每支队伍由 3 名选手组成，设队长 1 名，指导教师 1～2 名；数智化实验赛道每支队伍由 3～5 名选手组成。\n报名方式：以学校为单位校内选拔后报送赛区，参赛队填写报名表发送至指定邮箱。\n赛区报名确认与作品提交截止 2027 年 3 月 20 日，2027 年 7 月底以前完成各分赛区竞赛，8 月进行总决赛。' },
+    { name:'第三届全国大学生先进成图技术与产品信息建模创新大赛校赛（"高教杯"）', edition:'第二十届（2027）', organizer:'中国图学学会、高等学校工程图学课程教学指导委员会', deadlineText:'校赛报名截止：2026年12月20日 18点（省赛5月下旬、国赛7月下旬）', deadlineAt:'2026-12-21T00:00:00+08:00',
+      url:'http://www.chengtudasai.com', checkedAt:'2026-12-09T21:00:00+08:00', demo:false, verified:false,
+      quoteSource:'大赛官网 www.chengtudasai.com 未能逐字打开正文；报名截止取自皖江工学院土木与安全工程学院 2026-11-24 通知 http://36.33.149.202/xybx/tu-mu-gong-cheng/notice/pageinfo30727.html，该校通知仅覆盖建筑类赛道，机械类/电子信息类赛道须另查本校通知',
+      rules:'第二十届"高教杯"全国大学生先进成图技术与产品信息建模创新大赛\n参赛对象：全国高校全日制在校生，须依次通过校赛→省赛→国赛。\n专业：设建筑类、机械类、电子信息类等赛道；校赛通知按赛道分别组织，具体开设赛道以本校通知为准。\n人数规则：参赛者仅能在同一赛道内选择一个类别参加，本次竞赛不收取任何费用。\n报名方式：按本校安排下载报名表填写并交至负责人（各校以教务/学院统一组织）。\n校赛报名截止：2026 年 12 月 20 日 18 点。' },
+    { name:'2027年第九届"码蹄杯"全国大学生程序设计大赛', edition:'第九届（2027赛季）', organizer:'码蹄杯全国大学生程序设计大赛组织委员会', deadlineText:'即日起启动报名，截止时间以比赛官网通知为准（本科院校赛道初赛首场 2027年3月7日）', deadlineAt:null,
+      url:'https://www.matiji.net/matibei', checkedAt:'2026-12-09T21:00:00+08:00', demo:false, verified:true,
+      quoteSource:'赛事官网赛项正文页 https://www.matiji.net/matibei（参赛对象与六场初赛日程逐字核对）；官网未给出统一报名截止日',
+      rules:'2027 年第九届"码蹄杯"全国大学生程序设计大赛\n参赛对象：本科院校赛道为各类本科院校全日制在籍学生（含本科生、硕士研究生、博士研究生）；另设职业院校赛道与青少年赛道。\n专业：不限专业。\n人数规则：个人赛（在线编程），无组队人数限制；每位学生可报一名指导老师，指导老师不参与竞赛。\n报名方式：比赛官网 https://matiji.net/matibei 报名缴费。\n即日起启动报名，截止时间以比赛官网通知为准，本科院校赛道初赛首场为 2027 年 3 月 7 日。' },
+    { name:'中国好创意暨全国数字艺术设计大赛·AIGC专项赛', edition:'第21届（"筑梦丝路·数启华章"专项赛）', organizer:'中国创意产业联盟、中国好创意暨全国数字艺术设计大赛组织委员会', deadlineText:'截止时间：2026年12月21日 17:00（投稿起始 2026年10月1日）', deadlineAt:'2026-12-22T00:00:00+08:00',
+      url:'https://www.cdec.org.cn/articleDetail/2523', checkedAt:'2026-12-09T21:00:00+08:00', demo:false, verified:true,
+      quoteSource:'大赛官网专项赛通知正文（团队人数、截止时间与免省赛直通国赛条款逐字核对）',
+      rules:'第21届中国好创意暨全国数字艺术设计大赛"筑梦丝路·数启华章"AIGC专项赛\n参赛对象：国内外普通高校、高等职业院校的在校学生及教师均可参赛，不限年级与专业；免省赛直通国赛。\n赛道方向：AIGC 设计、插画、动画、IP 形象等三个方向。\n组队方式：静态作品创作团队人数不超过 3 人，指导教师不超过 2 人；动态作品创作团队人数不超过 8 人，指导教师不超过 3 人；一件作品最多不超过 3 所合作院校（含本校）。\n报名方式：在 www.cdec.org.cn 注册后按系统提示上传，须先完成免费版权存证。\n截止时间：2026 年 12 月 21 日 17:00。' },
+    { name:'青年绿色科技创新大赛', edition:'第三届（2026—2027）', organizer:'共青团中央、中国科协、全国学联及承办单位（绿色科技创新赛事平台）', deadlineText:'组织申报：即日起至 2027年1月31日，作品提交截止 2027年1月31日 20:00 前', deadlineAt:'2027-01-31T20:00:00+08:00',
+      url:'https://lvchuang.china.com', checkedAt:'2026-12-09T21:00:00+08:00', demo:false, verified:false,
+      quoteSource:'大赛官方报名系统 lvchuang.china.com 已访问，报名截止与参赛条件以北京林业大学官方号发布的通知正文为准 https://view.inews.qq.com/wxn/20261128A0CI2M00',
+      rules:'第三届青年绿色科技创新大赛\n参赛对象：面向全国高等院校、科研院所、企事业或机关单位等绿色科技创新主体；在校学生组为 2026 年 6 月 1 日以前正式注册的全日制非成人教育各类普通高等学校在校专科生、本科生、硕士和博士研究生（不含在职研究生），年龄 18—35 周岁。\n赛道：生态修复、生物育种与基因编辑、粮食安全与绿色生活、绿色能源等 5 个赛道，未限定专业。\n组队方式：项目须设负责人 1 名，项目人数（含负责人）不超过 8 人。\n报名方式：通过大赛官方报名系统 lvchuang.china.com 线上申报。\n作品提交截止时间为 2027 年 1 月 31 日晚 20:00 前。' }
+  ]
+};
+
+function seedFeed(){
+  const s = JSON.parse(JSON.stringify(SEED_FEED));
+  s.records.forEach(r => { if (isNaN(new Date(r.checkedAt).getTime())) r.checkedAt = new Date().toISOString(); });
+  s.updatedAt = null;
+  s.seedVersion = SEED_VERSION;
+  s.sourceLabel = '内置数据（真实赛事）';
+  s.demo = false;
+  return s;
+}
+function loadFeed(){
+  let f = null;
+  try { f = JSON.parse(localStorage.getItem(LS_FEED) || 'null'); } catch(e){ f = null; }
+  // 内置数据升级后，未改动过列表的用户自动换成新版（含真实记录）
+  if (f && f.seedVersion === SEED_VERSION && Array.isArray(f.records) && f.records.length) return f;
+  if (f && Array.isArray(f.records) && f.records.length){
+    const prevUpdated = f.updatedAt || null;
+    mergeFeed(f, SEED_FEED.records, '内置数据（真实赛事）', false);
+    f.records = (f.records || []).filter(r => r && r.demo !== true); // 移除历史演示比赛
+    const _expiredSeed = ['mcm.edu.cn','nmmcm.org.cn','ncccu.org.cn','jsjds.blcu.edu.cn'];
+    f.records = (f.records || []).filter(r => !(_expiredSeed.some(d => String(r && r.url || '').indexOf(d) >= 0))); // 移除已截止的旧内置赛事
+    f.updatedAt = prevUpdated;
+    f.seedVersion = SEED_VERSION;
+    return f;
+  }
+  return seedFeed();
+}
+function saveFeed(f){ try { localStorage.setItem(LS_FEED, JSON.stringify(f)); } catch(e){} }
+
+function normalizeLink(u){
+  const s = String(u || '').trim();
+  if (!s) return '';
+  return s.replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
+}
+function recKey(r){
+  const link = normalizeLink(r.url);
+  if (link) return 'url:' + link;
+  return 'name:' + String(r.name || '').trim().toLowerCase() + '|' + String(r.organizer || '').trim().toLowerCase();
+}
+function fmtDateTime(iso){
+  if (!iso) return '未记录';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso);
+  const p = n => (n < 10 ? '0' + n : String(n));
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function isDemoRec(r){ return r.demo === true; }
+function deadlineUnknown(r){ return !r.deadlineAt || isNaN(new Date(r.deadlineAt).getTime()); }
+function isOpenNow(r){ return !deadlineUnknown(r) && new Date(r.deadlineAt).getTime() >= Date.now(); }
+// 北京时间自然日倒计时；过点即已截止；只给日期时不虚构时刻；不参与资格判断
+function toBeijingDate(dateObj){ return new Date(dateObj.getTime() + (dateObj.getTimezoneOffset()*60000) + 8*3600000); }
+function deadlineCountdown(at){
+  const d = new Date(at);
+  if (isNaN(d.getTime())) return null;
+  const raw = fmtDateTime(at);
+  const bj = toBeijingDate(d);
+  const todayBj = toBeijingDate(new Date());
+  const d0 = new Date(todayBj.getFullYear(), todayBj.getMonth(), todayBj.getDate());
+  const dd = new Date(bj.getFullYear(), bj.getMonth(), bj.getDate());
+  const days = Math.round((dd - d0) / 86400000);
+  if (d.getTime() < Date.now() || days < 0) return { label:'已截止', raw: raw, cls:'cd-urgent' };
+  if (days === 0) return { label:'今天截止', raw: raw, cls:'cd-urgent' };
+  if (days <= 3) return { label:'还剩 ' + days + ' 天 · 即将截止', raw: raw, cls:'cd-urgent' };
+  return { label:'还剩 ' + days + ' 天', raw: raw, cls:'cd-normal' };
+}
+
+function sanitizeRec(raw){
+  if (!raw || typeof raw !== 'object') return null;
+  const name = String(raw.name || '').trim();
+  const rules = String(raw.rules || '').trim();
+  if (!name || !rules) return null;
+  let dAt = (raw.deadlineAt === null || raw.deadlineAt === undefined || raw.deadlineAt === '') ? null : String(raw.deadlineAt);
+  if (dAt && isNaN(new Date(dAt).getTime())) dAt = null;
+  return {
+    name: name,
+    edition: String(raw.edition || '').trim(),
+    organizer: String(raw.organizer || '').trim() || '未标注主办方',
+    deadlineText: String(raw.deadlineText || '').trim(),
+    deadlineAt: dAt,
+    url: raw.url ? String(raw.url).trim() : null,
+    checkedAt: (raw.checkedAt && !isNaN(new Date(raw.checkedAt).getTime())) ? String(raw.checkedAt) : new Date().toISOString(),
+    quoteSource: String(raw.quoteSource || '').trim(),
+    rules: rules,
+    demo: raw.demo === true,
+    verified: raw.verified === true
+  };
+}
+// 按公告链接去重；同一公告的截止时间或报名要求变动时更新该记录，无变化保留原记录
+// touchChecked=false 时（例如启动时合并内置数据）不改写记录的核对日期
+function mergeFeed(existing, incoming, sourceLabel, touchChecked){
+  const touch = touchChecked !== false;
+  const res = { added:0, updated:0, unchanged:0, skipped:0, changes:[] };
+  const list = (existing.records || []).slice();
+  const index = {};
+  list.forEach((r, i) => { index[recKey(r)] = i; });
+  (incoming || []).forEach(raw => {
+    const r = sanitizeRec(raw);
+    if (!r){ res.skipped += 1; return; }
+    const k = recKey(r);
+    const at = index[k];
+    if (at === undefined){ list.push(r); index[k] = list.length - 1; res.added += 1; return; }
+    const old = list[at];
+    const deadlineChanged = String(old.deadlineText || '') !== String(r.deadlineText || '') || String(old.deadlineAt || '') !== String(r.deadlineAt || '');
+    const rulesChanged = String(old.rules || '') !== String(r.rules || '');
+    if (deadlineChanged || rulesChanged){
+      const detail = [];
+      if (deadlineChanged) detail.push('截止时间：' + (old.deadlineText || '未写') + ' → ' + (r.deadlineText || '未写'));
+      if (rulesChanged) detail.push('报名要求原文有变动');
+      res.changes.push((r.name || '未命名') + '：' + detail.join('；'));
+      Object.keys(r).forEach(key => { old[key] = r[key]; });
+      if (touch) old.checkedAt = new Date().toISOString();
+      res.updated += 1;
+    } else {
+      if (touch) old.checkedAt = new Date().toISOString();
+      res.unchanged += 1;
+    }
+  });
+  existing.records = list;
+  existing.updatedAt = new Date().toISOString();
+  if (sourceLabel) existing.sourceLabel = sourceLabel;
+  existing.demo = list.length > 0 && list.every(isDemoRec);
+  return res;
+}
+function sourcesOf(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(LS_FEED_SRC) || 'null'); } catch(e){ s = null; }
+  const list = Array.isArray(s) ? s.filter(x => x && x.url) : [];
+  // 内置远程清单：仅当用户已把 FEED_DEFAULT_SRC 换成真实 raw 地址时才并入（占位地址跳过，避免无效请求）
+  const ph = /USERNAME|REPO/i;
+  if (FEED_DEFAULT_SRC && !ph.test(FEED_DEFAULT_SRC)){
+    if (!list.some(x => x.url === FEED_DEFAULT_SRC)){
+      list.unshift({ url: FEED_DEFAULT_SRC, label: '自动更新清单' });
+    }
+  }
+  return list;
+}
+function saveSources(list){ try { localStorage.setItem(LS_FEED_SRC, JSON.stringify(list)); } catch(e){} }
+
+const feedView = { search:'', major:'', sort:'deadline', openOnly:false, favOnly:false, picked:{} };
+
+// 专业模糊匹配：把常用说法扩展成同义词族，命中比赛名称/简章原文即算相关
+const MAJOR_SYNONYMS = {
+  '视觉传达': ['视觉传达','视觉传达设计','设计','数字媒体','数字艺术','美术','广告','艺术','传达'],
+  '设计': ['设计','视觉传达','数字媒体','美术','艺术','广告','工业设计','服装'],
+  '计算机': ['计算机','软件','信息','网络','人工智能','智能','数据','电子','物联网'],
+  '数学': ['数学','统计','数据','建模','数量','应用数学'],
+  '经管': ['经济','管理','金融','会计','工商','营销','商务','能源经济'],
+  '机械': ['机械','机电','制造','车辆','自动化','工业工程','精密'],
+  '生物': ['生物','生命科学','生命','医学','制药','生化','食品','生态环境'],
+  '版画': ['设计','视觉传达','数字媒体','美术','艺术','广告','工业设计','服装','版画']
+};
+function majorHay(r){
+  return (String(r.name||'') + ' ' + String(r.rules||'') + ' ' + String(r.quoteSource||'') + ' ' + String(r.organizer||'')).toLowerCase();
+}
+function matchMajor(r, q){
+  q = (q||'').trim(); if(!q) return true;
+  const hay = majorHay(r);
+  if(hay.indexOf(q.toLowerCase()) >= 0) return true;
+  const ql = q.toLowerCase();
+  for(const trig in MAJOR_SYNONYMS){
+    if(ql.indexOf(trig) >= 0 || trig.indexOf(ql) >= 0){
+      const arr = MAJOR_SYNONYMS[trig];
+      for(const k of arr){ if(hay.indexOf(k) >= 0) return true; }
+    }
+  }
+  return false;
+}
+
+function visibleFeedRecords(){
+  const f = state.feed;
+  let list = (f.records || []).slice();
+  const q = feedView.search.trim().toLowerCase();
+  if (q) list = list.filter(r => String(r.name).toLowerCase().indexOf(q) >= 0);
+  const mq = (feedView.major || '').trim();
+  if (mq) list = list.filter(r => matchMajor(r, mq));
+  if (feedView.openOnly) list = list.filter(isOpenNow);
+  if (feedView.favOnly) list = list.filter(isFav);
+  if (feedView.sort === 'name') list.sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh'));
+  else if (feedView.sort === 'match') list.sort((a, b) => recMatchPct(b) - recMatchPct(a));
+  else list.sort((a, b) => {
+    // 三档：尚未截止(0) → 待确认(1) → 已截止(2)
+    const rank = (r) => deadlineUnknown(r) ? 1 : (isOpenNow(r) ? 0 : 2);
+    const ra = rank(a), rb = rank(b);
+    if (ra !== rb) return ra - rb;
+    if (ra === 1) return String(a.name).localeCompare(String(b.name), 'zh'); // 待确认组无明确时刻，按名称
+    return new Date(a.deadlineAt).getTime() - new Date(b.deadlineAt).getTime();
+  });
+  return list;
+}
+function pickedCount(){ return Object.keys(feedView.picked).filter(k => feedView.picked[k]).length; }
+
+function renderFind(){
+  const f = state.feed;
+  const meta = $('feedMeta');
+  clearNode(meta);
+  const total = (f.records || []).length;
+  meta.textContent = '共 ' + total + ' 场 · ' + (f.updatedAt ? ('已更新 ' + fmtDateTime(f.updatedAt).slice(11)) : '内置真实赛事');
+
+  if ($('findSearch').value !== feedView.search) $('findSearch').value = feedView.search;
+  const mj = $('findMajor'); if (mj && mj.value !== feedView.major) mj.value = feedView.major;
+  document.querySelectorAll('.major-pill').forEach(p => {
+    const on = (feedView.major || '').trim() === p.getAttribute('data-major');
+    p.classList.toggle('on', on); p.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  $('findSort').value = feedView.sort;
+  const sd = $('findSortDeadline'), sn = $('findSortName');
+  if (sd){ sd.classList.toggle('on', feedView.sort === 'deadline'); sd.setAttribute('aria-pressed', feedView.sort === 'deadline' ? 'true' : 'false'); }
+  if (sn){ sn.classList.toggle('on', feedView.sort === 'name'); sn.setAttribute('aria-pressed', feedView.sort === 'name' ? 'true' : 'false'); }
+  const sm2 = $('findSortMatch');
+  if (sm2){ sm2.classList.toggle('on', feedView.sort === 'match'); sm2.setAttribute('aria-pressed', feedView.sort === 'match' ? 'true' : 'false'); }
+  const oo = $('findOpenOnly');
+  if (oo){
+    oo.classList.toggle('on', !!feedView.openOnly);
+    oo.classList.toggle('filter-on', !!feedView.openOnly);
+    oo.setAttribute('aria-pressed', feedView.openOnly ? 'true' : 'false');
+    oo.textContent = (feedView.openOnly ? '✓ ' : '') + '只看报名中';
+  }
+  const fo = $('findFavOnly');
+  if (fo){
+    fo.classList.toggle('on', !!feedView.favOnly);
+    fo.classList.toggle('filter-on', !!feedView.favOnly);
+    fo.setAttribute('aria-pressed', feedView.favOnly ? 'true' : 'false');
+    fo.textContent = (feedView.favOnly ? '✓ ' : '') + ('只看收藏' + (state.favs.length ? '（' + state.favs.length + '）' : ''));
+  }
+
+  const list = $('findList');
+  clearNode(list);
+  const recs = visibleFeedRecords();
+  if (!recs.length){
+    const kw = (feedView.search || '').trim() || (feedView.major || '').trim();
+    const empty = h('div','empty', kw ? ('没找到相关比赛，换个关键词试试') : '当前筛选下暂无比赛。');
+    const clr = h('button','btn sm ghost','清除筛选');
+    clr.style.marginTop = '8px';
+    clr.addEventListener('click', () => {
+      feedView.openOnly = false; feedView.favOnly = false; feedView.search = ''; feedView.major = '';
+      const s = $('findSearch'); if (s) s.value = '';
+      const m2 = $('findMajor'); if (m2) m2.value = '';
+      renderFind();
+    });
+    empty.appendChild(h('br')); empty.appendChild(clr);
+    list.appendChild(empty);
+  }
+  recs.forEach(rec => {
+    const idx = f.records.indexOf(rec);
+    const card = h('div','mcard');
+    if (feedView.picked[idx]) card.classList.add('picked');
+
+    const t = h('div','mtitle');
+    t.appendChild(h('h3', null, rec.name));
+    t.appendChild(h('span','spacer'));
+    const favd = isFav(rec);
+    const favBtn = h('button','btn sm fav-star ' + (favd ? 'primary' : 'ghost'), favd ? '★ 已收藏' : '☆ 收藏');
+    if (favd && rec.name === _favPopName){ favBtn.classList.add('pop'); }
+    favBtn.title = '收藏保存在当前浏览器，刷新后仍在';
+    favBtn.addEventListener('click', () => {
+      const on = toggleFav(rec);
+      if (on) _favPopName = rec.name;
+      toast(on ? ('已收藏「' + rec.name + '」，保存在当前浏览器') : ('已取消收藏「' + rec.name + '」'));
+      renderFind();
+    });
+    t.appendChild(favBtn);
+    card.appendChild(t);
+
+    // 状态标签独立一行，统一放在标题下方
+    const tagline = h('div','tagline');
+    if (isDemoRec(rec)) tagline.appendChild(h('span','tag demo','演示'));
+    else if (rec.verified === false) tagline.appendChild(h('span','tag verify','待核实'));
+    else tagline.appendChild(h('span','tag','已核对官方公告'));
+    card.appendChild(tagline);
+
+    // 精简信息层：截止（倒计时+原始日期）与报名状态
+    const m = h('div','rowmeta');
+    const dl = h('span'); dl.appendChild(h('b',null,'报名截止 '));
+    let statusBadge = null;
+    if (deadlineUnknown(rec)){
+      dl.appendChild(h('span','deadlineTodo','截止时间待核实'));
+      if (rec.deadlineText) dl.appendChild(h('span',null,'（原文：' + rec.deadlineText + '）'));
+    } else {
+      const cd = deadlineCountdown(rec.deadlineAt);
+      dl.appendChild(h('span', cd ? cd.cls : null, cd ? (cd.label + ' · ' + cd.raw) : fmtDateTime(rec.deadlineAt)));
+      if (isOpenNow(rec)){
+        statusBadge = h('span','badge b-ok');
+        statusBadge.appendChild(h('span','dot'));
+        statusBadge.appendChild(h('span',null,'报名中'));
+      } else {
+        statusBadge = h('span','badge b-gap');
+        statusBadge.appendChild(h('span','dot'));
+        statusBadge.appendChild(h('span',null,'已截止'));
+      }
+    }
+    m.appendChild(dl);
+    if (statusBadge) m.appendChild(statusBadge);
+    card.appendChild(m);
+
+    // 勾选进入对照（独立于详情展开）
+    const pick = h('label','pickline');
+    const cb = h('input'); cb.type = 'checkbox'; cb.checked = !!feedView.picked[idx];
+    cb.addEventListener('change', () => {
+      if (cb.checked){
+        if (pickedCount() >= 3){ cb.checked = false; toast('最多勾选 3 场'); return; }
+        feedView.picked[idx] = true;
+      } else feedView.picked[idx] = false;
+      renderFind();
+    });
+    pick.appendChild(cb);
+    pick.appendChild(h('span',null,'勾选进入资格对照'));
+    card.appendChild(pick);
+
+    // 详情层：默认收起，展开后看届次/主办方/核对日期/原文/官方链接，展开不影响勾选或收藏
+    const detail = h('div','mdetail');
+    if (rec.edition){ const ed = h('div','dl-row'); ed.appendChild(h('b',null,'届次 ')); ed.appendChild(h('span',null,rec.edition)); detail.appendChild(ed); }
+    if (rec.organizer){ const org = h('div','dl-row'); org.appendChild(h('b',null,'主办方 ')); org.appendChild(h('span',null,rec.organizer)); detail.appendChild(org); }
+    if (rec.checkedAt){ const ck = h('div','dl-row'); ck.appendChild(h('b',null,'最近核对 ')); ck.appendChild(h('span',null,fmtDateTime(rec.checkedAt))); detail.appendChild(ck); }
+    const q = h('div','dl-quote','报名条件原句：' + rec.rules.replace(/\s+/g,' '));
+    detail.appendChild(q);
+    if (rec.quoteSource) detail.appendChild(h('div','dl-row','原句出处：' + rec.quoteSource));
+    if (rec.url && /^https?:\/\//i.test(rec.url)){
+      const ab = h('a','official-btn');
+      ab.href = rec.url; ab.target = '_blank'; ab.rel = 'noopener noreferrer';
+      ab.textContent = linkLabelFor(rec.url);
+      detail.appendChild(ab);
+    } else {
+      detail.appendChild(h('span','official-btn todo','官方公告待补充'));
+    }
+    const toggle = h('button','detail-toggle','查看详情 ▾');
+    toggle.setAttribute('aria-expanded','false');
+    toggle.addEventListener('click', () => {
+      const open = detail.classList.toggle('show');
+      toggle.textContent = open ? '收起详情 ▴' : '查看详情 ▾';
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    card.appendChild(toggle);
+    card.appendChild(detail);
+    list.appendChild(card);
+  });
+
+  const n = pickedCount();
+  $('btnUsePicked').textContent = n ? ('开始对照（已选 ' + n + ' 场）') : '开始对照（最多3场）';
+  $('btnUsePicked').disabled = n === 0;
+  $('findHint').textContent = n === 0
+    ? '勾选比赛后点「开始对照」，会自动带入资格对照流程；不勾选也可以直接粘贴自己的简章。'
+    : '已勾选 ' + n + ' / 3 场。点「开始对照」去填个人情况并对照。';
+}
+
+function usePicked(){
+  const idxs = Object.keys(feedView.picked).filter(k => feedView.picked[k]).map(Number);
+  if (!idxs.length){ toast('先勾选比赛'); return; }
+  const picked = idxs.map(i => (state.feed.records || [])[i]).filter(Boolean);
+  if (!picked.length){ toast('勾选的记录已不存在，请重新勾选'); return; }
+  exitDemo();
+  state.demo = false;
+  state.profile = null;
+  state.comps = picked.map(rec => {
+    const comp = { id:newId(), name:rec.name, edition:rec.edition || '', text:rec.rules, status:'ready', error:'', source:'feed', conds:[], feedDemo:isDemoRec(rec),
+      feedDeadline: { at: rec.deadlineAt || null, text: rec.deadlineText || '', url: rec.url || null,
+        checked: rec.checkedAt ? String(rec.checkedAt) : '', organizer: rec.organizer || '', edition: rec.edition || '',
+        verified: (rec.verified === undefined) ? !deadlineUnknown(rec) : rec.verified === true } };
+    comp.conds = localExtract(comp);
+    return comp;
+  });
+  buildForm();
+  show('form');
+  toast('已带入 ' + state.comps.length + ' 场比赛');
+}
+
+function applyMergeResult(target, snapshot){
+  Object.keys(target).forEach(k => { delete target[k]; });
+  Object.keys(snapshot).forEach(k => { target[k] = snapshot[k]; });
+}
+async function checkSources(){
+  const srcs = sourcesOf();
+  const f = state.feed;
+  if (!srcs.length){
+    f.lastAttempt = { at: new Date().toISOString(), result:'未配置来源地址，仍使用' + (f.demo ? '内置演示数据' : '上次成功导入的数据') };
+    renderFind();
+    toast('还没有配置来源地址，可先导入 JSON 文件');
+    return;
+  }
+  const before = JSON.parse(JSON.stringify(f));
+  const results = [];
+  let changed = 0;
+  let okAny = false;
+  for (const src of srcs){
+    const tag = src.label || src.url;
+    try {
+      const resp = await fetch(src.url, { cache:'no-store' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const data = await resp.json();
+      const recs = Array.isArray(data) ? data : (data && Array.isArray(data.records) ? data.records : null);
+      if (!recs) throw new Error('文件里没有 records 列表');
+      const r = mergeFeed(f, recs, tag);
+      changed += r.added + r.updated;
+      okAny = true;
+      results.push(tag + '：新增' + r.added + '、变动' + r.updated + '、无变化' + r.unchanged + (r.skipped ? '、跳过无效' + r.skipped : ''));
+      if (r.changes.length) results.push(tag + ' 变动详情 ' + r.changes.join('；'));
+    } catch(e){
+      results.push(tag + '：核对失败（' + ((e && e.message) ? e.message : String(e)) + '）');
+    }
+  }
+  if (!okAny){
+    applyMergeResult(f, before);
+    f.lastAttempt = { at: new Date().toISOString(), result:'全部来源核对失败，保留上次成功的数据。' + results.join(' ｜ ') };
+    state.feed = f;
+    toast('核对失败，仍用上次成功的数据');
+  } else {
+    saveFeed(f);
+    toast(changed ? ('已更新 ' + changed + ' 条记录') : '来源已核对，没有变动');
+  }
+  renderFind();
+}
+function importFeedJson(text, label){
+  const f = state.feed;
+  const before = JSON.parse(JSON.stringify(f));
+  let data;
+  try { data = JSON.parse(text); }
+  catch(e){ toast('JSON 解析失败：' + ((e && e.message) ? e.message : String(e))); return false; }
+  const recs = Array.isArray(data) ? data : (data && Array.isArray(data.records) ? data.records : null);
+  if (!recs){ toast('文件里没找到 records 比赛列表'); return false; }
+  const r = mergeFeed(f, recs, label);
+  if (!r.added && !r.updated && !r.unchanged){
+    applyMergeResult(f, before);
+    state.feed = f;
+    toast('导入的记录全部无效，已保留原列表');
+    return false;
+  }
+  f.lastAttempt = { at:new Date().toISOString(),
+    result:'导入更新：新增' + r.added + '、变动' + r.updated + '、无变化' + r.unchanged + (r.skipped ? '、跳过无效' + r.skipped : '') + (r.changes.length ? '；变动详情：' + r.changes.join('；') : '') };
+  saveFeed(f);
+  renderFind();
+  toast('导入完成：新增' + r.added + '、变动' + r.updated + '、无变化' + r.unchanged);
+  return true;
+}
+function maybeAutoCheck(){
+  if (!FEED_AUTO_CHECK) return;
+  if (!sourcesOf().length) return;
+  const today = new Date().toISOString().slice(0, 10);
+  let last = '';
+  try { last = localStorage.getItem(LS_FEED_CHECK) || ''; } catch(e){}
+  if (last === today) return;
+  try { localStorage.setItem(LS_FEED_CHECK, today); } catch(e){}
+  checkSources();
+}
+function renderFeedModal(){
+  const srcs = sourcesOf();
+  $('feedSrcText').value = srcs.map(s => s.url + (s.label ? ' | ' + s.label : '')).join('\n');
+  const st = state.feed;
+  let txt = '当前列表：' + (st.records || []).length + ' 条（' + (st.demo ? '演示数据' : '导入数据') + '）｜最近成功更新 ' + (st.updatedAt ? fmtDateTime(st.updatedAt) : '尚未更新');
+  if (st.lastAttempt) txt += '｜最近一次核对 ' + fmtDateTime(st.lastAttempt.at) + '：' + st.lastAttempt.result;
+  $('feedState').textContent = txt;
+  $('feedMsg').textContent = '';
+}
+function saveSourcesFromText(){
+  const lines = $('feedSrcText').value.split('\n').map(x => x.trim()).filter(Boolean);
+  const list = lines.map(line => {
+    const parts = line.split(/[|｜]/);
+    return { url: parts[0].trim(), label: (parts[1] || '').trim() };
+  }).filter(x => x.url);
+  saveSources(list);
+  $('feedMsg').textContent = '已保存 ' + list.length + ' 个来源地址，存本机浏览器。';
+  renderFind();
+  return list;
+}
+
+/* SECTION: demo */
+let _realProfile = null;   // 进入示例前暂存的真实常用资料，退出时恢复
+function exitDemo(){
+  if (state.demo){ state.demo = false; state.profile = _realProfile; _realProfile = null; }
+}
+function runDemo(){
+  if (!state.demo) _realProfile = state.profile || loadProfile();  // 示例用独立副本，绝不写真实资料
+  state.demo = true;
+  state.comps = DEMO_DATA.comps.map(c => {
+    const comp = { id:newId(), name:c.name, text:c.text, status:'ready', error:'', source:'local', conds:[] };
+    comp.conds = localExtract(comp);
+    return comp;
+  });
+  state.profile = JSON.parse(JSON.stringify(DEMO_DATA.profile));
+  state.formError = '';
+  state.formErrors = {};
+  renderComps();
+  try {
+    buildForm();
+    buildResult();
+    show('result');
+    toast('已载入虚构演示案例');
+  } catch(e){
+    buildForm();
+    state.formError = '示例计算出错：' + ((e && e.message) ? e.message : String(e));
+    renderForm();
+    show('form');
+    toast('示例计算失败，可重试');
+  }
+}
+$('btnDemo').addEventListener('click', runDemo);
+$('btnHomeDemo').addEventListener('click', runDemo);
+
+/* SECTION: form building */
+function buildForm(){
+  const ready = state.comps.filter(c => c.status === 'ready');
+  const qs = [];
+  const schoolGroups = {};
+  ready.forEach(c => (c.conds || []).forEach(cond => {
+    if (cond.key !== 'school') return;
+    const scope = cond.v.scope || '本校';
+    if (!schoolGroups[scope]) schoolGroups[scope] = [];
+    if (schoolGroups[scope].indexOf(c.name) < 0) schoolGroups[scope].push(c.name);
+  }));
+  Object.keys(schoolGroups).forEach(scope => {
+    qs.push({ id:'sm_' + scope, key:'school_map', scope:scope, from:schoolGroups[scope].join('、'),
+      title:'你目前的学校，属于这几场比赛说的「' + scope + '」吗？', options:['yes','no','unknown'] });
+  });
+
+  const has = k => ready.some(c => (c.conds||[]).some(x => x.key === k));
+  const needLevel = ready.some(c => (c.conds||[]).some(x => x.key === 'level'));
+  if (needLevel){
+    qs.push({ id:'degree', key:'degree', title:'你目前的学历层次是？', options:['本科','专科','研究生','unknown'], from:'所有比赛' });
+    qs.push({ id:'grade', key:'grade', title:'你目前读到大几？', options:['大一','大二','大三','大四','unknown'], from:'所有比赛' });
+  }
+  if (ready.some(c => (c.conds||[]).some(x => x.key === 'major' && !x.v.noMajorLimit))){
+    qs.push({ id:'major', key:'major', title:'你的专业名称（照学生证写全）', type:'text', from:'所有比赛', hint:'留空即视为不确定，结果里标「待补充个人信息」。' });
+  }
+  if (ready.some(c => (c.conds||[]).some(x => x.key === 'regMethod' && (x.v.mode === 'solo_or_pair' || x.v.mode === 'team_and_solo_groups')))){
+    qs.push({ id:'regMode', key:'regMode', title:'这次你打算怎么报名？（分个人组和团队组的比赛，按你选的这一项判断）', options:['个人','团队'], from:'所有比赛' });
+  }
+  if (ready.some(c => (c.conds||[]).some(x => x.key === 'teamSize' || x.key === 'regMethod'))){
+    qs.push({ id:'teamSize', key:'teamSize', title:'现在队伍里一共几个人（含你自己）', type:'number', from:'所有比赛' });
+  }
+  ready.forEach(c => (c.conds || []).forEach(cond => {
+    if (cond.key !== 'other') return;
+    qs.push({ id:'other_' + c.id, key:'other', compId:c.id, title:'「' + c.name + '」这条你符合吗？原文：' + cond.quote, options:['yes','no','unknown'], from:c.name });
+  }));
+
+  state.questions = qs;
+  state.formError = '';
+  state.formErrors = {};
+  if (!state.profile) state.profile = loadProfile() || { other:{} };
+  if (!state.profile.other) state.profile.other = {};
+  if (!state.profile.school_map) state.profile.school_map = {};
+  // 常用资料自动带出；但"是否属于本校""逐条其他要求"以具体赛事为准，不套用上一场答案
+  if (!state.demo){
+    state.profile.school_map = {};
+    state.profile.other = {};
+    const saved = loadProfile();
+    if (saved){
+      ['name','school','degree','grade','major','teamSize','noTeam','teammates','roles','tags'].forEach(k => {
+        if (saved[k] !== undefined && saved[k] !== '') state.profile[k] = saved[k];
+      });
+    }
+  }
+  renderForm();
+}
+function loadProfile(){ try { return JSON.parse(localStorage.getItem(LS_PROFILE) || 'null'); } catch(e){ return null; } }
+function ans(v){ return v === 'yes' ? '符合' : v === 'no' ? '不符合' : v === 'unknown' ? '不确定' : (v || '未填写'); }
+
+function qValue(q){
+  if (q.key === 'other') return (state.profile.other || {})[q.id];
+  if (q.key === 'school_map') return (state.profile.school_map || {})[q.scope];
+  return state.profile[q.key];
+}
+function qFilled(q){
+  const v = qValue(q);
+  if (q.type === 'number'){
+    if (q.key === 'teamSize' && state.profile && state.profile.noTeam) return true;
+    return Number(v) >= 1;
+  }
+  if (q.type === 'text') return !!(v && String(v).trim());
+  return !!v;
+}
+function qMissingText(q){
+  if (q.key === 'teamSize') return '需要补充：现在队伍一共几个人（至少 1，含你自己）';
+  if (q.key === 'major') return '需要补充：你的专业名称；确实不清楚就点下面的「不确定」';
+  if (q.key === 'regMode') return '需要选择：这次按个人还是团队报名';
+  if (q.key === 'degree') return '需要选择：你目前的学历层次';
+  if (q.key === 'grade') return '需要选择：你目前读到大几';
+  if (q.key === 'school_map') return '需要选择：你是否属于「' + q.scope + '」所指的学校';
+  if (q.key === 'other') return '需要选择：这一条你是否符合';
+  return '需要补充这一项';
+}
+function setQValue(q, v){
+  if (q.key === 'other') state.profile.other[q.id] = v;
+  else if (q.key === 'school_map'){ state.profile.school_map[q.scope] = v; state.profile.school = v; }
+  else state.profile[q.key] = v;
+}
+
+function renderForm(){
+  const list = $('qList');
+  clearNode(list);
+  if (!state.questions.length) list.appendChild(h('p','hint','这几份简章没有需要额外补充的信息，直接看结果即可。'));
+  state.questions.forEach(q => {
+    const box = h('div','q');
+    box.id = 'q_' + q.id;
+    box.appendChild(h('div','qt', q.title));
+    if (q.options){
+      const opts = h('div','opts');
+      const cur = qValue(q);
+      q.options.forEach(op => {
+        const b = h('button','opt', op === 'unknown' ? '不确定' : (q.key === 'school_map' || q.key === 'other' ? ans(op) : op));
+        if (cur === op) b.classList.add('on');
+        b.addEventListener('click', () => { setQValue(q, op); renderForm(); });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts);
+      if (q.type === 'text'){
+        const un = h('button','btn sm ghost','不确定，跳过这项');
+        un.style.marginTop = '8px';
+        un.addEventListener('click', () => { setQValue(q, 'unknown'); renderForm(); });
+        box.appendChild(un);
+      }
+    } else if (q.type === 'number'){
+      const noTeam = !!state.profile.noTeam;
+      const inp = h('input'); inp.type = 'number'; inp.min = '1'; inp.max = '99'; inp.inputMode = 'numeric';
+      inp.id = 'qi_' + q.id;
+      inp.value = (Number(state.profile.teamSize) >= 1) ? String(state.profile.teamSize) : '';
+      inp.style.maxWidth = '160px';
+      inp.placeholder = '填人数';
+      inp.disabled = noTeam;
+      if (noTeam) inp.style.opacity = '0.5';
+      inp.addEventListener('input', () => {
+        const n = Number(inp.value);
+        state.profile.teamSize = (n >= 1) ? Math.floor(n) : 0;
+      });
+      box.appendChild(inp);
+      if (q.key === 'teamSize'){
+        const nt = h('button', 'btn sm ' + (noTeam ? 'primary' : 'ghost'), noTeam ? '已选：还没组队（点此取消）' : '我还没组队，先看看差距');
+        nt.style.marginLeft = '10px';
+        nt.addEventListener('click', () => {
+          state.profile.noTeam = !state.profile.noTeam;
+          if (state.profile.noTeam && !(Number(state.profile.teamSize) >= 1)) state.profile.teamSize = 0;
+          renderForm();
+        });
+        box.appendChild(nt);
+        if (noTeam) box.appendChild(h('p','hint','还没组队也能看结果：按你 1 人算差距，组好队再改人数即可。'));
+      }
+    } else {
+      const inp = h('input'); inp.type = 'text';
+      inp.id = 'qi_' + q.id;
+      inp.value = (qValue(q) === 'unknown') ? '' : (qValue(q) || '');
+      inp.placeholder = '不确定就留空或点下面的按钮';
+      inp.addEventListener('input', () => { setQValue(q, inp.value); });
+      box.appendChild(inp);
+      const un = h('button','btn sm ghost','不确定，跳过这项');
+      un.style.marginTop = '8px';
+      un.addEventListener('click', () => { setQValue(q, 'unknown'); renderForm(); });
+      box.appendChild(un);
+      if (q.hint) box.appendChild(h('p','hint', q.hint));
+    }
+    if (state.formErrors && state.formErrors[q.id]) box.appendChild(h('p','err', state.formErrors[q.id]));
+    box.appendChild(h('div','src','来源：' + (q.from || '') + ' · 可以选「不确定」'));
+    list.appendChild(box);
+  });
+  const errBox = $('formError');
+  clearNode(errBox);
+  if (state.formError){
+    const n = h('div','notice');
+    n.style.borderColor = '#e8c6bd';
+    n.style.background = '#fdf4f2';
+    n.style.color = '#8c2f1c';
+    n.appendChild(h('b',null,'没能生成对照结果'));
+    n.appendChild(h('p',null, state.formError));
+    n.appendChild(h('p',null,'你填的资料和简章都还在，可以直接再点一次「查看对照结果」。'));
+    errBox.appendChild(n);
+  }
+}
+function scrollToQuestion(q){
+  const box = $('q_' + q.id);
+  if (box && typeof box.scrollIntoView === 'function'){
+    try { box.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(e){ box.scrollIntoView(); }
+  }
+  const inp = $('qi_' + q.id);
+  if (inp && typeof inp.focus === 'function'){ try { inp.focus({ preventScroll:true }); } catch(e){ try { inp.focus(); } catch(e2){} } }
+}
+
+$('btnBackInput').addEventListener('click', () => { renderComps(); show('input'); });
+$('btnResult').addEventListener('click', () => {
+  state.formError = '';
+  state.formErrors = {};
+
+  const ready = state.comps.filter(c => c.status === 'ready');
+  if (!ready.length){
+    state.formError = '还没有可用的提取结果，请先回到上一步提取报名条件。';
+    renderForm();
+    toast('还没有提取结果');
+    return;
+  }
+  if (!state.profile) state.profile = { other:{}, school_map:{} };
+  if (!state.profile.other) state.profile.other = {};
+  if (!state.profile.school_map) state.profile.school_map = {};
+
+  // 资料校验：缺项就地说明并定位
+  const missing = state.questions.filter(q => !qFilled(q));
+  if (missing.length){
+    missing.forEach(q => { state.formErrors[q.id] = qMissingText(q); });
+    renderForm();
+    scrollToQuestion(missing[0]);
+    toast('还有 ' + missing.length + ' 项没填，已在对应位置标出');
+    return;
+  }
+
+  try { localStorage.setItem(LS_PROFILE, JSON.stringify(state.profile)); } catch(e){}
+
+  try {
+    buildResult();
+  } catch(e){
+    state.formError = '计算过程出错：' + ((e && e.message) ? e.message : String(e));
+    renderForm();
+    toast('计算失败，已保留你填的内容');
+    return;
+  }
+  show('result');
+});
+
+/* SECTION: evaluation engine */
+function getCond(comp, key){ return (comp.conds || []).find(c => c.key === key) || null; }
+function NA(key){ return { key:key, state:'na', text:'原文未提及', reason:'这份简章没有写这一项要求。', personal:'—', cond:null }; }
+
+function evalSchool(comp, p){
+  const cond = getCond(comp, 'school');
+  if (!cond) return NA('school');
+  const scope = cond.v.scope || '原文所说学校';
+  const m = p.school_map || {};
+  const answered = Object.keys(m).length ? m[scope] : p.school;
+  const personal = '对「' + scope + '」的归属：' + ans(answered);
+  if (cond.kind === 'preference'){
+    return { key:'school', state: answered === 'no' ? 'verify' : 'ok', text:'优先条件：' + cond.quote, personal:personal,
+      reason:'原文是优先表述，不是硬性限制；不符合也不淘汰，但建议向主办方确认权重。', cond:cond };
+  }
+  if (!answered || answered === 'unknown') return { key:'school', state:'need', text:'待补充个人信息', personal:personal, reason:'简章写了学校范围（' + scope + '），但你还没回答是否属于该范围。', cond:cond };
+  if (answered === 'yes') return { key:'school', state:'ok', text:'属于简章所指学校', personal:personal, reason:'你确认属于简章所说的「' + scope + '」。', cond:cond };
+  return { key:'school', state:'gap', short:'不属于简章所指学校', text:'不属于简章所指学校（' + scope + '）', personal:personal, reason:'这是硬性条件，原文为：' + cond.quote, cond:cond };
+}
+function evalLevel(comp, p){
+  const cond = getCond(comp, 'level');
+  if (!cond) return NA('level');
+  const v = cond.v;
+  const personal = '学历：' + ans(p.degree) + '；年级：' + ans(p.grade);
+  const needDeg = v.degrees.length && (!p.degree || p.degree === 'unknown');
+  const needGrade = v.grades.length && (!p.grade || p.grade === 'unknown');
+  if (needDeg || needGrade) return { key:'level', state:'need', text:'待补充个人信息', personal:personal, reason:'简章限定' + v.degrees.concat(v.grades).join('、') + '，需要你的学历年级才能判断。', cond:cond };
+  const degOk = !v.degrees.length || v.degrees.indexOf(p.degree) >= 0;
+  const gradeOk = !v.grades.length || (p.grade && v.grades.indexOf(p.grade) >= 0);
+  const shown = v.grades.concat(v.degrees).filter(Boolean).join('、') || '原文所说范围';
+  if (cond.kind === 'preference'){
+    return { key:'level', state:(degOk && gradeOk) ? 'ok' : 'verify', short:'与优先条件不一致', text:(degOk && gradeOk) ? '符合优先条件（' + shown + '）' : '与优先条件不一致，仅作提示', personal:personal, reason:'原文是「优先」表述，不符合只作提示，不构成淘汰。', cond:cond };
+  }
+  if (degOk && gradeOk){
+    let extra = '';
+    if (v.prefNote){
+      const prefGrades = ['大一','大二','大三','大四'].filter(g => v.prefNote.indexOf(g) >= 0);
+      const prefHit = prefGrades.length ? prefGrades.indexOf(p.grade) >= 0 : true;
+      extra = '；' + (prefHit ? '符合优先条件：' : '与优先条件不一致，仅作提示：') + v.prefNote;
+    }
+    return { key:'level', state:'ok', text:'符合：' + shown + extra, personal:personal,
+      reason:'你的学历年级落在简章允许范围内。' + (v.prefNote ? '另有优先表述：' + v.prefNote + '，只作提示，不影响资格结论。' : ''), cond:cond };
+  }
+  return { key:'level', state:'gap', short:'学历或年级不符', text:'学历或年级不符', personal:personal, reason:'简章允许的是' + shown + '，与你填写的不一致。', cond:cond };
+}
+function evalMajor(comp, p){
+  const cond = getCond(comp, 'major');
+  if (!cond) return NA('major');
+  const v = cond.v;
+  const mine = (p.major || '').trim();
+  const personal = '专业：' + (mine || '未填写');
+  if (v.noMajorLimit) return { key:'major', state:'ok', text:'专业不限', personal:personal, reason:'原文明确写专业不限。', cond:cond };
+  if (v.vagueMajor || !v.explicitMajor){
+    const ask = mine ? ('老师您好，请问' + mine + '专业属于' + (comp.name || '本次比赛') + '所说的相关专业吗？')
+                     : '老师您好，请问本次比赛所说的相关专业具体包含哪些专业方向？';
+    return { key:'major', state:'verify', short:'专业范围待确认', text:'专业范围待确认', personal:personal,
+      reason:'原文只写了「相关专业」这类表述，没有给出清单，不能自行判定是否符合，需要问主办方。', cond:cond, ask:ask };
+  }
+  if (!mine) return { key:'major', state:'need', text:'待补充个人信息', personal:'专业：未填写', reason:'简章列了专业范围，需要你的专业名称才能比对。', cond:cond };
+  const hit = (v.majors || []).some(m => m && (mine.indexOf(m) >= 0 || m.indexOf(mine) >= 0));
+  if (hit) return { key:'major', state:'ok', text:'专业在简章范围内', personal:personal, reason:'你填的专业与简章列出的专业对得上。', cond:cond };
+  if (!(v.majors || []).length) return { key:'major', state:'verify', short:'专业范围待确认', text:'专业范围待确认', personal:personal, reason:'摘录到了专业相关原句，但没能拆出完整清单，请对照原文或问主办方。', cond:cond,
+    ask:'老师您好，请问' + mine + '专业属于' + (comp.name || '本次比赛') + '所说的相关专业吗？' };
+  return { key:'major', state:'gap', short:'专业不符', text:'专业不在简章列出的范围内', personal:personal,
+    reason:'简章列出的专业为：' + v.majors.join('、') + '，未包含你填写的专业。', cond:cond,
+    ask:'老师您好，请问' + mine + '专业能否报名' + (comp.name || '本次比赛') + '？' };
+}
+function evalRegMethod(comp, p){
+  const cond = getCond(comp, 'regMethod');
+  if (!cond) return NA('regMethod');
+  const mode = cond.v.mode;
+  const map = { solo_or_pair:'个人或双人报名', solo_only:'仅限个人报名', solo_allowed:'可个人报名', team_only:'团队报名（不接受个人）', team_and_solo_groups:'分个人组与团队组', unknown:'原文写法' };
+  const personal = '你的选择：' + (p.regMode || '未选择');
+  if (mode === 'team_and_solo_groups' && !p.regMode)
+    return { key:'regMethod', state:'need', text:'待补充个人信息', personal:personal, reason:'这份比赛分个人组和团队组，需要你先选一个组别。', cond:cond };
+  if (mode === 'team_only' && p.regMode === '个人')
+    return { key:'regMethod', state:'gap', short:'不接受个人报名', text:'这份比赛不接受个人报名', personal:personal,
+      reason:'原文为：' + cond.quote + '；你选的是个人报名，需要改成团队。', cond:cond };
+  if (mode === 'solo_only' && p.regMode === '团队')
+    return { key:'regMethod', state:'gap', short:'仅限个人报名', text:'这份比赛仅限个人报名', personal:personal,
+      reason:'原文为：' + cond.quote + '；你选的是团队报名。', cond:cond };
+  if (mode === 'solo_allowed'){
+    if (p.regMode === '团队')
+      return { key:'regMethod', state:'verify', short:'团队报名方式待确认', text:'团队报名方式待确认', personal:personal,
+        reason:'原文只写了「' + cond.quote + '」，仅能确认个人可以报名；两人及以上组队是否允许，原文没有写明，需向主办方确认。', cond:cond,
+        ask:'老师您好，简章写「' + cond.quote + '」，请问是否允许两人组队报名' + (comp.name || '本次比赛') + '？' };
+    return { key:'regMethod', state:'ok', short:'个人报名符合', text:'可个人报名', personal:personal,
+      reason:'原文明写可个人报名，你选择个人报名，符合。', cond:cond };
+  }
+  return { key:'regMethod', state:'ok', short:'报名方式符合', text:(map[mode] || '报名方式见原文'), personal:personal, reason:'报名方式本身不淘汰人；具体人数看下一行。', cond:cond };
+}
+function teamLimits(comp){
+  const condTeam = getCond(comp, 'teamSize');
+  const condReg = getCond(comp, 'regMethod');
+  if (!condTeam && !condReg) return null;
+  const mode = condReg ? condReg.v.mode : 'unknown';
+  let min = null, max = null;
+  if (condTeam && (condTeam.v.min !== null || condTeam.v.max !== null)){ min = condTeam.v.min; max = condTeam.v.max; }
+  else if (mode === 'solo_or_pair'){ min = 1; max = 2; }
+  else if (mode === 'solo_only'){ min = 1; max = 1; }
+  else if (condTeam){ min = condTeam.v.min; max = condTeam.v.max; }
+  return { min:min, max:max };
+}
+// 还没组队时把人数差额改写为「若由你组队…」，不把未组队误判为满足
+function applyNoTeam(row, comp){
+  const lim = teamLimits(comp);
+  if (!lim || lim.min === null || lim.min <= 1) return row; // 个人即可报名，无需组队
+  const need = lim.min - 1;
+  const lt = (lim.min !== null && lim.max !== null) ? (lim.min + '—' + lim.max + ' 人') : ('至少 ' + lim.min + ' 人');
+  row.state = 'verify'; row.short = '还需' + need + '位队友';
+  row.text = '若由你组队，至少还需 ' + need + ' 位队友（简章要求 ' + lt + '）';
+  row.personal = '你还没组队（只算你自己 1 人）';
+  row.reason = '简章要求 ' + lt + '，你目前 1 人，若由你组队还需再邀请 ' + need + ' 位队友。';
+  row.noTeamHint = true;
+  return row;
+}
+function evalTeamSize(comp, p){
+  const core = (p && p.noTeam) ? Object.assign({}, p, { teamSize: 1 }) : p;
+  const r = evalTeamSizeCore(comp, core);
+  return (p && p.noTeam) ? applyNoTeam(r, comp) : r;
+}
+function evalTeamSizeCore(comp, p){
+  const condTeam = getCond(comp, 'teamSize');
+  const condReg = getCond(comp, 'regMethod');
+  if (!condTeam && !condReg) return NA('teamSize');
+  const mode = condReg ? condReg.v.mode : 'unknown';
+  let min = null, max = null, cond = condTeam || condReg;
+  const teamHasNumber = !!(condTeam && (condTeam.v.min !== null || condTeam.v.max !== null));
+  if (teamHasNumber){ min = condTeam.v.min; max = condTeam.v.max; }
+  else if (mode === 'solo_or_pair'){ min = 1; max = 2; cond = condReg; }
+  else if (mode === 'solo_only'){ min = 1; max = 1; cond = condReg; }
+  else if (condTeam){ min = condTeam.v.min; max = condTeam.v.max; }
+
+  if (min === null && max === null){
+    // 原文只写报名方式、没给可核对的人数区间：不臆断人数
+    if (mode === 'team_only' || mode === 'solo_allowed' || mode === 'solo_only')
+      return { key:'teamSize', state:'na', text:'原文未提及团队人数', personal:'—',
+        reason:'原文只写了报名方式，没有给出可核对的人数区间，人数是否符合见「报名方式」一行。', cond:cond };
+    return { key:'teamSize', state:'verify', short:'人数要求待确认', text:'人数要求待确认', personal:'原文：' + (cond ? cond.quote : '—'),
+      reason:'原文提到组队但没有可核对的数字，无法算差额。', cond:cond, ask:'老师您好，请问' + (comp.name || '本次比赛') + '每队人数要求是多少？' };
+  }
+  let size = Number(p.teamSize);
+  if (mode === 'solo_only') size = 1;
+  else if (p.regMode === '个人' && (mode === 'solo_or_pair' || mode === 'team_and_solo_groups' || mode === 'solo_allowed')) size = 1;
+  if (!size || size < 1) return { key:'teamSize', state:'need', text:'待补充个人信息', personal:'队伍人数：未填写', reason:'简章写了人数要求，需要你现在的人数才能算差额。', cond:cond };
+
+  const limitText = (min !== null && max !== null) ? (min + '—' + max + ' 人') : (max !== null ? '不超过 ' + max + ' 人' : '至少 ' + min + ' 人');
+  const personal = '当前 ' + size + ' 人；简章要求 ' + limitText + (min !== null && max !== null ? '（含两端）' : '');
+
+  if (min !== null && size < min){
+    const need = min - size;
+    return { key:'teamSize', state:'gap', short:'至少还差' + need + '位队友', text:'至少还差 ' + need + ' 位队友', personal:personal,
+      reason:'简章要求 ' + limitText + '，区间包含端点，你现在 ' + size + ' 人，差 ' + need + ' 人。', cond:cond };
+  }
+  if (max !== null && size > max){
+    const over = size - max;
+    const pairLimit = !teamHasNumber && (mode === 'solo_or_pair' || mode === 'solo_only');
+    const short = pairLimit ? ('超过双人上限' + over + '人') : ('超出人数上限' + over + '人');
+    return { key:'teamSize', state:'gap', short:short, text:short, personal:personal,
+      reason:'简章上限是 ' + limitText + '，你现在 ' + size + ' 人，多出 ' + over + ' 人。', cond:cond };
+  }
+  let ok = '队伍人数符合要求';
+  if (!teamHasNumber && mode === 'solo_or_pair') ok = size === 1 ? '单人人数符合' : '双人人数符合';
+  else if (!teamHasNumber && mode === 'solo_only') ok = '单人报名符合';
+  return { key:'teamSize', state:'ok', short:ok, text:ok + '（' + limitText + '）', personal:personal, reason:'你现在 ' + size + ' 人，落在简章允许的 ' + limitText + ' 内（含两端）。', cond:cond };
+}
+function evalOther(comp, p){
+  const cond = getCond(comp, 'other');
+  if (!cond) return NA('other');
+  const a = (p.other || {})['other_' + comp.id];
+  const personal = '你的回答：' + ans(a);
+  if (cond.kind === 'preference') return { key:'other', state:'ok', text:'优先条件，仅作提示', personal:personal, reason:'原文是优先表述，不作淘汰依据。', cond:cond };
+  if (!a || a === 'unknown') return { key:'other', state: cond.kind === 'verify' ? 'verify' : 'need', short: cond.kind === 'verify' ? '其他要求待确认' : '待补充个人信息', text: cond.kind === 'verify' ? '其他要求待确认' : '待补充个人信息', personal:personal, reason:'原文：' + cond.quote, cond:cond, ask:cond.v.ask || '' };
+  if (a === 'yes') return { key:'other', state:'ok', text:'你确认符合', personal:personal, reason:'你回答符合，原文为：' + cond.quote, cond:cond };
+  return { key:'other', state:'gap', short:'其他要求不符合', text:'其他要求你回答不符合', personal:personal, reason:'原文为：' + cond.quote, cond:cond, ask:cond.v.ask || '' };
+}
+function parseDateLoose(s){
+  // 原文可能写成「10月8日10:00—12月18日14:00」区间，截止端取最后一个日期
+  const re = /(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日?(?:\s*(\d{1,2})\s*[:：点]\s*(\d{1,2}))?/g;
+  let m = null, last = null;
+  while ((m = re.exec(String(s))) !== null) last = m;
+  if (!last) return null;
+  return new Date(Number(last[1]), Number(last[2]) - 1, Number(last[3]), last[4] ? Number(last[4]) : 23, last[5] ? Number(last[5]) : 59);
+}
+function fmtDate(d){ return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+function fmtDateTimeFull(iso){
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return null;
+  const p = n => (n < 10 ? '0' + n : String(n));
+  return d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日 ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function evalDeadline(comp, p){
+  const fd = comp.feedDeadline;
+  // 列表带入的比赛：以列表已核实的时间依据为准（统一来源）
+  if (fd){
+    const cond = getCond(comp, TIME_KEY);
+    const quoteText = fd.text || (cond && cond.quote) || '';
+    if (!fd.at){
+      return { key:TIME_KEY, state:'verify', short:'报名截止待核实', text:'报名截止待核实', personal:'列表未核实到具体截止时刻',
+        reason:'比赛列表里这条没有核实到明确的截止时刻' + (quoteText ? '（原文：' + quoteText + '）' : '') + '，按待核实处理，不计算是否截止。',
+        cond:cond, feedDeadline:fd, ask:'老师您好，请问' + (comp.name || '本次比赛') + '报名什么时候截止？' };
+    }
+    const full = fmtDateTimeFull(fd.at);
+    const now = new Date();
+    const passed = new Date(fd.at).getTime() < now.getTime();
+    const srcNote = (fd.verified ? '来源：官方公告正文已逐字核对' : '来源：官方公告已核对到截止时间，但报名细则原文（PDF）未逐字复核')
+      + (fd.checked ? '（核对 ' + fmtDateTime(fd.checked) + '）' : '') + '；' + (passed ? '按本机时间已过截止' : '按本机时间仍在报名期');
+    return { key:TIME_KEY, state: passed ? 'gap' : 'ok', short: passed ? '报名已截止' : '报名中',
+      text:'报名截止 ' + full + (passed ? '（已截止）' : '（报名中）'), personal:'本机时间 ' + fmtDateTimeFull(now.toISOString()),
+      reason: srcNote + (quoteText ? '；原文：' + quoteText : ''), cond:cond, feedDeadline:fd };
+  }
+  const cond = getCond(comp, TIME_KEY);
+  if (!cond) return NA(TIME_KEY);
+  const v = cond.v;
+  if (!v.hasDate) return { key:TIME_KEY, state:'verify', short:'报名截止待核实', text:'原文没有可用日期：' + cond.quote, personal:'—',
+    reason:'原文没给出明确日期，不计算截止状态，保留原文表达。', cond:cond,
+    ask: v.ask || ('老师您好，简章里没有写明' + (comp.name || '本次比赛') + '的报名起止时间，请问什么时候截止？') };
+  if (v.missingYear) return { key:TIME_KEY, state:'verify', short:'报名截止待核实', text:'原文：' + (v.dateText || cond.quote) + '（缺年份）', personal:'—',
+    reason:'只有月日没有年份，无法判断是否已过，保留原文表达。', cond:cond, ask: v.ask };
+  if (v.missingClock) return { key:TIME_KEY, state:'verify', short:'报名截止待核实', text:'原文：' + (v.dateText || cond.quote) + '（缺具体时刻）', personal:'—',
+    reason:'没有具体时刻，边界当天不确定，保留原文表达。', cond:cond, ask: v.ask };
+  const dt = parseDateLoose(v.dateText || cond.quote);
+  if (!dt) return { key:TIME_KEY, state:'verify', short:'报名截止待核实', text:'原文：' + (v.dateText || cond.quote), personal:'—',
+    reason:'日期写法无法解析，不计算截止状态。', cond:cond, ask: v.ask || ('老师您好，请确认' + (comp.name || '本次比赛') + '的报名截止时间。') };
+  const now = new Date();
+  const passed = dt.getTime() < now.getTime();
+  const hasClock = /(\d{1,2})\s*[:：]\s*\d{2}|\d{1,2}\s*点/.test(v.dateText || cond.quote);
+  const shown = hasClock ? fmtDateTimeFull(dt.toISOString()) : fmtDate(dt);
+  return { key:TIME_KEY, state: passed ? 'gap' : 'ok', short: passed ? '报名已截止' : '报名中',
+    text:'报名截止 ' + shown + (passed ? '（已截止）' : '（报名中）'), personal:'本机时间 ' + fmtDate(now),
+    reason:'原文日期完整，按本机时间比对得出。若简章写的是往年，请自行核对。', cond:cond };
+}
+
+const EVALUATORS = { school:evalSchool, level:evalLevel, major:evalMajor, regMethod:evalRegMethod, teamSize:evalTeamSize, other:evalOther };
+// 报名下一步：按简章原文的报名主体给出行动指引，例如「个人参赛，请通过学校报名」
+function buildRegNext(comp, p){
+  const reg = getCond(comp, 'regMethod');
+  const v = reg ? reg.v : {};
+  const size = p && p.noTeam ? 0 : (p ? Number(p.teamSize) || 0 : 0);
+  let subject;
+  if (v.mode === 'solo_or_pair'){
+    if (!size) subject = '可个人或双人报名';
+    else if (size === 1) subject = '个人参赛';
+    else if (size === 2) subject = '双人参赛';
+    else subject = '人数超限（双人上限 2 人，当前 ' + size + ' 人，超 ' + (size - 2) + ' 人）';
+  }
+  else if (v.mode === 'solo_only' || v.mode === 'solo_allowed') subject = '个人参赛';
+  else if (v.mode === 'team_only') subject = '团队参赛';
+  else if (v.mode === 'team_and_solo_groups') subject = '按个人组或团队组报名';
+  else subject = '报名';
+  let channel;
+  if (v.school_register) channel = '请通过学校统一报名';
+  else if (v.solo_register) channel = '请自行在官方渠道报名';
+  else channel = '报名方式以简章为准，建议向负责老师确认';
+  return { text: (/人数超限/.test(subject) ? (subject + '，请把队伍减到 2 人以内再报名') : (subject + '，' + channel)), quote: reg && reg.quote ? reg.quote : '', known: !!(v.school_register || v.solo_register) || /人数超限/.test(subject) };
+}
+// 本校材料截止：简章写了校内节点就突出，否则「校内安排待确认」
+function evalSchoolDeadline(comp, p){
+  const tCond = getCond(comp, TIME_KEY);
+  const v = tCond ? tCond.v : {};
+  if (v.schoolDeadline && v.schoolDeadlineText){
+    const dt = parseDateLoose(v.schoolDeadlineText);
+    if (dt){
+      const passed = dt.getTime() < Date.now();
+      const hasClock = /(\d{1,2})\s*[:：]\s*\d{2}|\d{1,2}\s*点/.test(v.schoolDeadlineText);
+      const shown = hasClock ? fmtDateTimeFull(dt.toISOString()) : fmtDate(dt);
+      return { present:true, state: passed ? 'gap' : 'ok', text:'本校材料截止 ' + shown + (passed ? '（已过）' : ''),
+        quote:v.schoolDeadlineText, emphasize:true,
+        reason:'简章写明本校的材料提交节点，适用于你，要在学校截止前把材料交上去。' };
+    }
+    return { present:true, state:'verify', text:'本校材料截止：' + v.schoolDeadlineText, quote:v.schoolDeadlineText, emphasize:false,
+      reason:'简章提到校内节点但时间不完整，需向负责老师确认具体日期。' };
+  }
+  return { present:false, state:'verify', text:'校内安排待确认', quote:'', emphasize:false,
+    reason:'简章只给了大赛官方截止，没有写本校的材料提交时间，需向辅导员或竞赛负责老师确认校内安排。' };
+}
+// 链接文案：只有明确指向报名表单/入口才用「前往报名」，否则统一「查看官方公告」
+function linkLabelFor(url){
+  const u = String(url || '').toLowerCase();
+  if (/(signup|sign-up|apply|register|entry|\bbm\b|report|form|baoming)/.test(u)) return '前往报名';
+  return '查看官方公告';
+}
+function evaluate(comp, p){
+  const rows = CATS.map(cat => {
+    const key = cat.key;
+    const fn = EVALUATORS[key];
+    if (typeof fn !== 'function') throw new Error('缺少「' + (CAT_LABEL[key] || key) + '」的判断规则');
+    const row = fn(comp, p || {});
+    if (!row || !row.state) throw new Error('「' + (CAT_LABEL[key] || key) + '」没有得出判断结果');
+    return row;
+  });
+  const timeRow = evalDeadline(comp, p || {});
+  const gaps = rows.filter(r => r.state === 'gap');
+  const asks = rows.filter(r => r.state === 'verify');
+  const needs = rows.filter(r => r.state === 'need');
+  // 是否存在任何可判断的资格条件（排除只有报名时间的情况）
+  const hasQualification = rows.some(r => r.state !== 'na');
+  const insufficient = !hasQualification && gaps.length === 0 && asks.length === 0 && needs.length === 0;
+
+  let verdict;
+  if (insufficient){
+    verdict = { kind:'insufficient', badge:'资格信息不足', text:'资格信息不足，请补充报名条件' };
+  } else if (gaps.length){
+    const g = gaps.map(x => x.short || x.text).join('；');
+    const a = asks.map(x => x.short || x.text).join('；');
+    verdict = { kind:'gap', badge:'条件有差距', text: a ? (g + '；' + a) : g };
+  } else if (asks.length){
+    const team = rows.find(r => r.key === 'teamSize');
+    const pre = (team && team.state === 'ok' && team.short) ? team.short : '';
+    const body = asks.map(x => x.short || x.text).join('；');
+    verdict = { kind:'verify', badge:'待确认', text: pre ? (pre + '，' + body) : body };
+  } else if (needs.length){
+    verdict = { kind:'verify', badge:'待补充', text:'还需补充个人信息：' + needs.map(n => CAT_LABEL[n.key]).join('、') };
+  } else {
+    verdict = { kind:'ok', badge:'满足', text:'已满足简章所列条件' };
+  }
+
+  const nextSteps = [];
+  if (insufficient) nextSteps.push('这份简章只识别到' + (timeRow.state === 'na' ? '报名相关信息' : '报名时间') + '，没有参赛对象、学历、专业、人数等可判断的资格条件。请补充报名条件原文后重新分析，或直接向主办方确认。');
+  gaps.forEach(g => {
+    if (g.key === 'teamSize' && /还差/.test(g.text)) nextSteps.push('再邀请 ' + (g.text.match(/\d+/) || ['若干']) [0] + ' 位队友，把人数补到简章要求区间。');
+    else if (g.key === 'teamSize') nextSteps.push('把队伍人数调整到简章上限以内。');
+    else if (g.key === 'level') nextSteps.push('与主办方确认你的学历年级是否有例外通道。');
+    else if (g.key === 'school') nextSteps.push('确认你的校区或学籍是否在简章所指范围内。');
+    else if (g.ask) nextSteps.push('问主办方：' + g.ask);
+    else nextSteps.push('对照原文确认这一条：' + (g.cond ? g.cond.quote : g.text));
+  });
+  asks.forEach(a => {
+    if (a.noTeamHint){
+      const n = (a.text.match(/\d+/) || ['若干'])[0];
+      nextSteps.push('你还没组队：若由你组队，至少还需 ' + n + ' 位队友，凑齐后再一起报名。');
+      return;
+    }
+    nextSteps.push(a.ask ? ('问主办方：' + a.ask) : ('向主办方确认：' + CAT_LABEL[a.key] + '。'));
+  });
+  needs.forEach(n => nextSteps.push('补一下你的' + CAT_LABEL[n.key] + '信息。'));
+  if (timeRow.ask) nextSteps.push('报名时间待确认：' + timeRow.ask);
+  else if (timeRow.state === 'gap') nextSteps.push('按本机时间看截止日已过，先跟主办方确认本届是否还收。');
+  if (!nextSteps.length) nextSteps.push('按简章写的报名方式提交材料，注意下面单独列出的报名时间。');
+  return { rows: rows, time: timeRow, verdict: verdict, nextSteps: nextSteps,
+    schoolDeadline: evalSchoolDeadline(comp, p || {}), regNext: buildRegNext(comp, p || {}) };
+}
+
+/* SECTION: 匹配度评分（新增，不改原判定） */
+// 按 学校 / 年级 / 专业 / 人数 四项给每场比赛打一个匹配度百分比。
+// 计分只看这四行的判定状态：符合=满分、部分符合/待确认=半分、原文未提及=不计入分母、不符=0。
+function matchScore(res){
+  if (!res || !res.rows) return { pct:null, reasons:[] };
+  const KEYS = ['school','level','major','teamSize'];
+  const LBL = { school:'学校', level:'年级', major:'专业', teamSize:'人数' };
+  let pts = 0, tot = 0; const reasons = [];
+  KEYS.forEach(k => {
+    const r = res.rows.find(x => x.key === k);
+    if (!r || r.state === 'na') return;      // 原文未提及 → 不计入
+    tot++;
+    if (r.state === 'ok') { pts += 1; if (LBL[k]) reasons.push(r.short || (LBL[k] + '符合')); }
+    else if (r.state === 'verify' || r.state === 'need') pts += 0.5;
+  });
+  if (!tot) return { pct:null, reasons:[] };   // 四项都未提及 → 不给分（避免误导）
+  const pct = Math.round(pts / tot * 100);
+  return { pct, reasons };
+}
+// 用当前（或已保存的）个人资料，对一条比赛记录即时算匹配度（只读，不改任何状态）
+function compFromFeedRec(rec){
+  const comp = { id:'feedtmp_' + rec.name, name:rec.name, edition:rec.edition || '', text:rec.rules,
+    status:'ready', source:'feed', conds:[], feedDeadline:{ at:rec.deadlineAt||null, text:rec.deadlineText||'', url:rec.url||null, verified:(rec.verified===undefined)?!deadlineUnknown(rec):rec.verified===true } };
+  comp.conds = localExtract(comp);
+  return comp;
+}
+function recMatchPct(rec){
+  try {
+    const p = state.profile || loadProfile();
+    const res = evaluate(compFromFeedRec(rec), p || {});
+    const m = matchScore(res);
+    return m.pct === null ? -1 : m.pct;   // 未提及按最低排后
+  } catch (e) { return -1; }
+}
+// 生成"推荐理由"：满足项 + 剩余天数
+function buildReason(comp, res){
+  const rs = [];
+  (res.rows || []).forEach(r => {
+    if (r.state !== 'ok') return;
+    if (r.key === 'major') rs.push(r.text === '专业不限' ? '专业不限' : '专业对口');
+    else if (r.key === 'teamSize') rs.push('人数符合');
+    else if (r.key === 'level') rs.push('年级符合');
+    else if (r.key === 'school') rs.push('在你所指学校');
+  });
+  const fd = comp && comp.feedDeadline && comp.feedDeadline.at;
+  if (fd) { const cd = deadlineCountdown(fd); if (cd && cd.cls === 'cd-normal') rs.push(cd.label); }
+  return rs.slice(0, 3);
+}
+
+/* SECTION: 一键参赛计划（时间线 + 待办 + .ics 导出，纯新增） */
+// 每场只取原文明确写出日期的节点；未知节点统一汇总到底部「待确认」，不逐行铺开、不编造。
+function planNodesFor(comp){
+  const res = comp._res;
+  const name = comp.name || '未命名比赛';
+  const timed = [];
+  const pendingKinds = [];
+  const fd = (comp && comp.feedDeadline) || (res && res.time && res.time.feedDeadline) || {};
+  const dlAt = fd.at;
+  if (dlAt && !isNaN(new Date(dlAt).getTime())){
+    timed.push({ date: new Date(dlAt), kind:'报名截止', comp:name });
+  } else {
+    pendingKinds.push('报名截止');
+  }
+  pendingKinds.push('交作品');
+  pendingKinds.push('比赛/展示时间');
+  return { timed, pendingKinds };
+}
+function buildPlan(comps){
+  const timed = [];
+  const pending = [];
+  (comps||[]).forEach(comp => {
+    if (!comp._res) return;
+    const n = planNodesFor(comp);
+    n.timed.forEach(x => timed.push(x));
+    if (n.pendingKinds.length) pending.push({ comp: comp.name || '未命名比赛', kinds: Array.from(new Set(n.pendingKinds)) });
+  });
+  timed.sort((a,b)=>a.date-b.date);
+  return { timed, pending };
+}
+function renderPlan(comps){
+  const card = $('planCard'); if (!card) return;
+  if (!comps || !comps.length){ card.style.display = 'none'; return; }
+  const plan = buildPlan(comps);
+  if (!plan.timed.length && !plan.pending.length){ card.style.display = 'none'; return; }
+  card.style.display = '';
+  const tl = $('planTimeline'); clearNode(tl);
+  if (plan.timed.length){
+    const track = h('div','plan-track');
+    plan.timed.forEach((x, i) => {
+      const node = h('div','plan-node');
+      node.appendChild(h('span','plan-dot' + (i === 0 ? ' first' : '')));
+      const body = h('div','plan-node-body');
+      const l1 = h('div','plan-l1');
+      l1.appendChild(h('span','plan-date', fmtDateTime(x.date.toISOString())));
+      const cd = deadlineCountdown(x.date.toISOString());
+      if (cd) l1.appendChild(h('span','plan-cd ' + cd.cls, cd.label));
+      body.appendChild(l1);
+      const l2 = h('div','plan-l2');
+      l2.appendChild(h('span','plan-kind', x.kind));
+      l2.appendChild(h('span','plan-comp', x.comp));
+      body.appendChild(l2);
+      node.appendChild(body);
+      track.appendChild(node);
+    });
+    tl.appendChild(track);
+  }
+  // 待确认：统一一块，只出现一次，不再逐行重复提示语
+  if (plan.pending.length){
+    const pc = h('div','plan-pending');
+    pc.appendChild(h('div','plan-pending-t','待确认'));
+    const ul = h('ul','plan-pending-list');
+    plan.pending.forEach(pp => {
+      ul.appendChild(h('li', null, pp.comp + '：' + pp.kinds.join('、') + ' 暂未在简章中写明具体时间，建议向主办方确认。'));
+    });
+    pc.appendChild(ul);
+    tl.appendChild(pc);
+  }
+  const todo = $('planTodo'); clearNode(todo);
+  const todos = [];
+  const first = plan.timed[0];
+  if (first) todos.push('在 ' + fmtDateTime(first.date.toISOString()) + ' 前完成「' + first.comp + '」报名');
+  todos.push('把上面「待确认」里的时间节点向主办方问清楚');
+  todos.push('对照结果页「下一步」补齐还差的队友或材料');
+  todos.forEach(t => {
+    const lb = h('label','plan-todo-item');
+    const cb = h('input'); cb.type = 'checkbox';
+    lb.appendChild(cb); lb.appendChild(h('span', null, t));
+    todo.appendChild(lb);
+  });
+}
+// 导出 .ics：只导出有明确日期的节点，未知节点不写进日历（避免误导）
+function exportIcs(comps){
+  const items = buildPlan(comps).timed;
+  if (!items.length){ toast('简章里没有明确的日期，暂无法生成日历事件'); return; }
+  const stamp = d => d.toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z';
+  const now = new Date();
+  let ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//校园竞赛筛选器//CN\r\nCALSCALE:GREGORIAN\r\n';
+  items.forEach((x, i) => {
+    const s = x.date; const e = new Date(s.getTime() + 60*60*1000);
+    ics += 'BEGIN:VEVENT\r\n'
+      + 'UID:wonnbg-' + now.getTime() + '-' + i + '@local\r\n'
+      + 'DTSTAMP:' + stamp(now) + '\r\n'
+      + 'DTSTART:' + stamp(s) + '\r\n'
+      + 'DTEND:' + stamp(e) + '\r\n'
+      + 'SUMMARY:' + icsEsc(x.kind + '｜' + x.comp) + '\r\n'
+      + 'DESCRIPTION:' + icsEsc(x.note || '') + '\r\n'
+      + 'BEGIN:VALARM\r\nTRIGGER:-P2D\r\nACTION:DISPLAY\r\nDESCRIPTION:' + icsEsc('报名截止前2天提醒') + '\r\nEND:VALARM\r\n'
+      + 'END:VEVENT\r\n';
+  });
+  ics += 'END:VCALENDAR\r\n';
+  const blob = new Blob([ics], { type:'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = h('a'); a.href = url; a.download = '校园竞赛参赛计划.ics';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast('已导出 ' + items.length + ' 个日历事件');
+}
+function icsEsc(s){ return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n'); }
+
+/* SECTION: AI 报名材料小助手（新增，不改判定） */
+// 独立的文本生成调用：现有 callAI 固定要求返回 JSON 数组，这里需要自由文本，另写一份。
+async function aiText(cfg, sys, userText){
+  const headers = { 'Content-Type': 'application/json' };
+  if (cfg.key) headers['Authorization'] = 'Bearer ' + cfg.key;
+  const res = await fetch(cfg.url, {
+    method:'POST', headers:headers,
+    body: JSON.stringify({ model: cfg.model, temperature: 0.3, messages:[
+      { role:'system', content: sys },
+      { role:'user', content: userText }
+    ]})
+  });
+  if (!res.ok) throw new Error('接口返回 HTTP ' + res.status);
+  const data = await res.json();
+  const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if (!content) throw new Error('接口没有返回内容');
+  return String(content);
+}
+function aiConfigured(){ const c = aiEffectiveCfg(); return !!(c.url && c.model && c.key); }
+// 汇总该场比赛已提取到的报名要求原句
+function compRequirementQuotes(comp){
+  const keys = ['school','level','major','regMethod','teamSize','other'];
+  const out = [];
+  keys.forEach(k => { const c = getCond(comp, k); if (c && c.quote) out.push((CAT_LABEL[k]||k) + '：' + c.quote); });
+  return out;
+}
+// 把「我的」资料整理成给模型的上下文；没填的用【未填写】标明，模型不得编造
+function profileContextForMat(p){
+  const g = v => (v && String(v).trim()) ? String(v).trim() : '【未填写】';
+  return {
+    name: g(p && p.name), school: g(p && p.school), grade: g(p && p.grade),
+    major: g(p && p.major),
+    tags: (p && Array.isArray(p.tags) && p.tags.length) ? p.tags.join('、') : '【未填写】',
+    teammates: g(p && p.teammates), roles: g(p && p.roles),
+    noTeam: !!(p && p.noTeam), teamSize: (p && Number(p.teamSize)>=1) ? Math.floor(Number(p.teamSize)) : '【未填写】'
+  };
+}
+function renderMatCard(comps){
+  const card = $('matCard'); if (!card) return;
+  const ready = (comps||[]).filter(c => c.status === 'ready' && c._res);
+  if (!ready.length){ card.style.display = 'none'; return; }
+  card.style.display = '';
+  const sel = $('matSel'); if (!sel) return;
+  const prev = sel.value;
+  clearNode(sel);
+  ready.forEach(c => { const o = h('option', null, c.name || '未命名比赛'); o.value = c.id; sel.appendChild(o); });
+  if (prev && ready.some(c => c.id === prev)) sel.value = prev;
+  const st = $('matStatus');
+  if (st && !st.textContent) showMatHint();
+}
+function showMatHint(){
+  const st = $('matStatus'); if (!st) return;
+  if (!aiConfigured()){
+    st.className = 'mat-status hint';
+    st.textContent = '尚未配置可用的 AI（需填接口地址、模型与本次密钥）。你也可以直接在上面两个框里自己写，再点复制。点右上「AI设置」配置后即可一键生成。';
+  } else {
+    st.className = 'mat-status'; st.textContent = '';
+  }
+}
+async function genDraft(){
+  const sel = $('matSel'); if (!sel || !sel.value) return;
+  const comp = state.comps.find(c => c.id === sel.value);
+  if (!comp){ toast('请先选择一场比赛'); return; }
+  const st = $('matStatus'); const btn = $('btnMatGen');
+  if (!aiConfigured()){ showMatHint(); return; }
+  const p = state.profile || loadProfile() || {};
+  const reqs = compRequirementQuotes(comp);
+  const ctx = profileContextForMat(p);
+  btn.disabled = true; const old = btn.textContent; btn.textContent = '生成中…';
+  st.className = 'mat-status'; st.textContent = '正在根据报名要求与你的资料生成，请稍候…';
+  try {
+    const sys = '你是大学生竞赛报名材料助手。只根据用户提供的"报名要求"和"学生资料"撰写，严禁编造资料里没有的信息；凡需要的但标注为【未填写】的内容，请在正文中原样保留【待填写：某项】占位。输出必须是纯 JSON，形如 {"team":"团队介绍草稿","topic":"选题方向草稿"}，不要多余文字。';
+    const userText = [
+      '比赛名称：' + (comp.name || '未命名'),
+      '报名要求（摘自简章原文，逐字依据）：',
+      reqs.length ? reqs.map(x => '- ' + x).join('\n') : '-（该简章未提取到明确报名要求，请按通用竞赛申报材料撰写，并对不确定的信息保留占位）',
+      '',
+      '学生资料（【未填写】表示缺失，不得编造）：',
+      '姓名/昵称：' + ctx.name, '学校：' + ctx.school, '年级：' + ctx.grade, '专业：' + ctx.major,
+      '擅长标签：' + ctx.tags, '队友：' + ctx.teammates, '还缺的角色：' + ctx.roles,
+      '队伍人数（含本人）：' + (ctx.noTeam ? '还没组队' : ctx.teamSize),
+      '',
+      '请写两段：\nteam：一段可直接用于报名表的团队介绍（说明成员背景与分工；缺失处用【待填写：…】）。\ntopic：2-3 个贴合该比赛要求与学生专业的选题方向建议（每个一句，说明为什么适合你们）。'
+    ].join('\n');
+    const raw = await aiText(aiEffectiveCfg(), sys, userText);
+    const parsed = parseMatJson(raw);
+    $('matTeam').value = parsed.team || '';
+    $('matTopic').value = parsed.topic || '';
+    st.className = 'mat-status ok';
+    st.textContent = '已生成，可在下方检查并修改（缺失项已留【待填写】占位，请补齐后再提交）。';
+  } catch (e) {
+    st.className = 'mat-status err';
+    st.textContent = '生成失败：' + (e && e.message ? e.message : '未知错误') + '。已保留你之前填的内容，可重试或手动填写。';
+  } finally {
+    btn.disabled = false; btn.textContent = old;
+  }
+}
+function parseMatJson(raw){
+  const s = String(raw || ''); const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a !== -1 && b > a){
+    try { const o = JSON.parse(s.slice(a, b + 1)); return { team: String(o.team||'').trim(), topic: String(o.topic||'').trim() }; } catch(e){}
+  }
+  // 兜底：按关键词粗切
+  const m = s.split(/选题方向[:：]?/);
+  return { team: (m[0]||s).replace(/团队介绍[:：]?/,'').trim(), topic: (m[1]||'').trim() };
+}
+function copyDraft(){
+  const t = $('matTeam').value.trim(); const o = $('matTopic').value.trim();
+  if (!t && !o){ toast('还没有草稿内容'); return; }
+  const sel = $('matSel'); const comp = sel && state.comps.find(c => c.id === sel.value);
+  const lines = [];
+  lines.push('【' + ((comp && comp.name) || '比赛') + '】报名材料草稿');
+  if (t){ lines.push(''); lines.push('■ 团队介绍'); lines.push(t); }
+  if (o){ lines.push(''); lines.push('■ 选题方向'); lines.push(o); }
+  lines.push(''); lines.push('（含【待填写】处请补齐后再使用）');
+  copyText(lines.join('\n'), '草稿已复制到剪贴板');
+}
+
+/* SECTION: result rendering */
+const STATE_MAP = { ok:['ok','满足'], gap:['gap','有差距'], verify:['verify','待确认'], need:['verify','待补充'], na:['na','原文未提及'] };
+
+function eviBox(row, comp){
+  const box = h('div','evi');
+  const cond = row.cond;
+  const a = h('div','kv'); a.appendChild(h('b',null,'你的情况')); a.appendChild(h('span',null,row.personal || '未填写')); box.appendChild(a);
+  const b = h('div','kv'); b.appendChild(h('b',null,'简章原句')); b.appendChild(h('span',null, cond && cond.quote ? cond.quote : '（这一项没有可对应的原文引句）')); box.appendChild(b);
+  if (cond){
+    const c = h('div','kv'); c.appendChild(h('b',null,'引句核对'));
+    c.appendChild(h('span',null, cond.quoteOk ? '已在这份简章原文中找到' : '在这份简章原文里没找到，标为待核对'));
+    box.appendChild(c);
+  }
+  const d = h('div','kv'); d.appendChild(h('b',null,'判断理由')); d.appendChild(h('span',null,row.reason || '—')); box.appendChild(d);
+  return box;
+}
+function dataCell(cellLabel, row, comp){
+  const cell = h('div','cell');
+  cell.appendChild(h('span','cell-label', cellLabel));
+  const sm = STATE_MAP[row.state] || STATE_MAP.na;
+  const line = h('div','row'); line.style.marginBottom = '4px';
+  line.appendChild(badgeEl(sm[0], sm[1]));
+  if (row.cond) line.appendChild(kindTag(row.cond.kind));
+  cell.appendChild(line);
+  cell.appendChild(h('div','ctext', row.text));
+  if (row.cond && row.cond.quoteOk === false) cell.appendChild(h('div','pending','引句待核对'));
+  if (row.personal && row.personal !== '—' || row.cond){
+    const btn = h('button','link-btn','查看依据');
+    const ev = eviBox(row, comp);
+    btn.addEventListener('click', () => {
+      ev.classList.toggle('show');
+      btn.textContent = ev.classList.contains('show') ? '收起依据' : '查看依据';
+    });
+    cell.appendChild(btn);
+    cell.appendChild(ev);
+  }
+  return cell;
+}
+function place(cell, col, rowIdx){
+  cell.style.gridColumn = String(col);
+  cell.style.gridRow = String(rowIdx);
+  return cell;
+}
+
+function buildResult(){
+  const comps = state.comps.filter(c => c.status === 'ready');
+  const matrix = $('matrix');
+  clearNode(matrix);
+  matrix.style.setProperty('--cols', String(comps.length));
+
+  const mode = $('resultMode');
+  clearNode(mode);
+  const fromFeed = comps.length > 0 && comps.every(c => c.source === 'feed');
+  if (state.demo) mode.appendChild(h('span','tag demo','虚构演示案例'));
+  else if (fromFeed && comps.every(c => c.feedDemo)) mode.appendChild(h('span','tag demo','演示数据比赛'));
+
+  if (!state.profile) state.profile = { other:{}, school_map:{} };
+  syncSizeBar();
+
+  comps.forEach(c => { c._res = evaluate(c, state.profile); });
+
+  // 行头（桌面端第一列，手机端隐藏）
+  const heads = [place(h('div','cell rowhead','结论与下一步'), 1, 1)];
+  CATS.forEach((cat, i) => heads.push(place(h('div','cell rowhead', cat.label), 1, i + 2)));
+  heads.push(place(h('div','cell rowhead','报名与时间'), 1, CATS.length + 2));
+  heads.push(place(h('div','cell rowhead','报名下一步'), 1, CATS.length + 3));
+  heads.forEach(x => matrix.appendChild(x));
+
+  comps.forEach((comp, ci) => {
+    const res = comp._res;
+    const col = ci + 2;
+
+    const head = h('div','cell card-top');
+    head.id = 'glancecard_' + ci;
+    const hline = h('div','row');
+    hline.appendChild(h('span','cell-label','比赛'));
+    hline.appendChild(h('span','spacer'));
+    if (comp.source === 'feed'){
+      const favd = isFav({ name: comp.name });
+      const fb = h('button','btn sm ' + (favd ? 'primary' : 'ghost'), favd ? '★ 已收藏' : '☆ 收藏');
+      fb.title = '收藏保存在当前浏览器，刷新后仍在';
+      fb.addEventListener('click', () => {
+        const on = toggleFav({ name: comp.name });
+        toast(on ? ('已收藏「' + comp.name + '」') : ('已取消收藏「' + comp.name + '」'));
+        buildResult();
+      });
+      hline.appendChild(fb);
+    }
+    head.appendChild(hline);
+    head.appendChild(h('h3', null, comp.name || '未命名比赛'));
+    const v = h('div','verdict ' + (res.verdict.kind === 'ok' ? 'ok' : res.verdict.kind === 'gap' ? 'gap' : 'ask'));
+    v.appendChild(badgeEl(res.verdict.kind === 'ok' ? 'ok' : res.verdict.kind === 'gap' ? 'gap' : 'verify', res.verdict.badge));
+    v.appendChild(renderLack(res.verdict.text, true));
+    head.dataset.ci = String(ci);
+    const nx = h('ul','vnext');
+    res.nextSteps.forEach(s => nx.appendChild(h('li',null,s)));
+    v.appendChild(nx);
+    head.appendChild(v);
+    const mm = matchScore(res);
+    if (mm.pct !== null){
+      const mrow = h('div','match-row');
+      const mb = h('span','badge ' + (mm.pct>=75?'b-ok':mm.pct>=50?'b-gap':'b-ask'));
+      mb.appendChild(h('span',null,'匹配度 ' + mm.pct + '%'));
+      mrow.appendChild(mb);
+      const rs = buildReason(comp, res);
+      if (rs.length) mrow.appendChild(h('span','match-reason','推荐：' + rs.join('、')));
+      head.appendChild(mrow);
+    }
+    // 在详情中手动标记/撤销「已报名」「参加过」，同名按届次区分
+    const eds = (comp.edition || (comp.feedDeadline && comp.feedDeadline.edition) || '');
+    const applyBox = h('div','apply-btns');
+    [['applied','已报名'],['attended','参加过']].forEach(ab => {
+      const m = findMycomp(comp.name, eds);
+      const on = m && m[ab[0] === 'applied' ? 'applied' : 'attended'];
+      const b = h('button','btn sm ' + (on ? 'primary' : 'ghost'), (on ? '✓ ' : '') + ab[1]);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        const cur = findMycomp(comp.name, eds);
+        const isA = ab[0] === 'applied';
+        setMycompStatus(comp.name, eds, isA ? 'applied' : 'attended', !(cur && cur[isA ? 'applied' : 'attended']));
+        if (!state.demo) saveMycomps();
+        buildResult();
+        toast(on ? ('已取消标记「' + comp.name + '」' + ab[1]) : ('已标记「' + comp.name + '」' + ab[1]));
+      });
+      applyBox.appendChild(b);
+    });
+    head.appendChild(applyBox);
+    matrix.appendChild(place(head, col, 1));
+
+    res.rows.forEach((row, ri) => {
+      const cell = place(dataCell(CATS[ri].label + ' · ' + (comp.name || ''), row, comp), col, ri + 2);
+      cell.dataset.ci = String(ci);
+      matrix.appendChild(cell);
+    });
+
+    const tCell = h('div','cell');
+    tCell.appendChild(h('span','cell-label','报名与时间 · ' + (comp.name || '')));
+    const tb = h('div','timebox');
+    // ① 大赛官方截止
+    const gHead = h('div','sub-h','大赛官方截止');
+    tb.appendChild(gHead);
+    const sm = STATE_MAP[res.time.state] || STATE_MAP.na;
+    const tline = h('div','row'); tline.style.marginBottom = '4px';
+    tline.appendChild(badgeEl(sm[0], sm[1]));
+    const fd = res.time.feedDeadline;
+    if (fd) tline.appendChild(h('span','tag', fd.verified ? '已核对官方公告' : '待核实'));
+    else if (res.time.cond) tline.appendChild(kindTag(res.time.cond.kind));
+    tb.appendChild(tline);
+    tb.appendChild(h('div','ctext', res.time.text));
+    if (res.time.cond && res.time.cond.quote) tb.appendChild(h('div','tiny muted','依据：' + res.time.cond.quote));
+    if (fd && fd.url && /^https?:\/\//i.test(fd.url)){
+      const a = h('a','src tiny', linkLabelFor(fd.url));
+      a.href = fd.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      tb.appendChild(a);
+    }
+    if (fd && fd.checked) tb.appendChild(h('div','tiny muted','核对日期：' + fmtDateTime(fd.checked)));
+    if (res.time.cond && res.time.cond.quoteOk === false) tb.appendChild(h('div','pending','引句待核对'));
+    // ② 本校材料截止
+    const sd = res.schoolDeadline;
+    if (sd){
+      tb.appendChild(h('div','sub-h rule-lite','本校材料截止'));
+      const sdLine = h('div','row');
+      sdLine.appendChild(badgeEl(STATE_MAP[sd.state] ? STATE_MAP[sd.state][0] : 'verify', STATE_MAP[sd.state] ? STATE_MAP[sd.state][1] : '待确认'));
+      if (sd.emphasize) sdLine.appendChild(h('span','tag hard','对你适用'));
+      tb.appendChild(sdLine);
+      tb.appendChild(h('div','ctext', sd.text));
+      if (sd.quote) tb.appendChild(h('div','tiny muted','依据：' + sd.quote));
+      else tb.appendChild(h('div','tiny muted','依据：简章未写校内节点'));
+    }
+    tCell.appendChild(tb);
+    if (res.time.cond || fd){
+      const btn = h('button','link-btn','查看依据');
+      const ev = eviBox(res.time, comp);
+      btn.addEventListener('click', () => { ev.classList.toggle('show'); btn.textContent = ev.classList.contains('show') ? '收起依据' : '查看依据'; });
+      tCell.appendChild(btn); tCell.appendChild(ev);
+    }
+    tCell.dataset.ci = String(ci);
+    matrix.appendChild(place(tCell, col, CATS.length + 2));
+    // 报名下一步单独一行
+    const rn = res.regNext;
+    const rCell = h('div','cell');
+    rCell.appendChild(h('span','cell-label','报名下一步 · ' + (comp.name || '')));
+    const rBox = h('div','timebox regnext');
+    rBox.appendChild(h('div','ctext', rn.text));
+    rBox.appendChild(h('div','tiny muted', rn.known ? ('依据：' + (rn.quote || '原文报名表述')) : '原文未写清由谁报名，建议先问负责老师'));
+    rCell.appendChild(rBox);
+    // 返回结果速览：滚动回速览标题，保留当前人数与已选比赛
+    const back = h('div','back-link','返回结果速览 ↑');
+    back.addEventListener('click', () => {
+      const t = document.getElementById('glanceTitle');
+      if (t){ t.scrollIntoView({ behavior:'smooth', block:'start' }); }
+    });
+    rCell.appendChild(back);
+    matrix.appendChild(place(rCell, col, CATS.length + 3));
+    rCell.dataset.ci = String(ci);
+    rCell.classList.add('card-bot');
+  });
+
+  // 首次进入结果页不高亮；只有从人数变化触发的重算才传 animate
+  renderGlance(comps, buildResult._animate === true);
+  buildResult._animate = false;
+  renderCopyPreview(comps);
+  renderPlan(comps);
+  renderMatCard(comps);
+}
+
+// 结果速览：每场一行，直接复用卡片已算出的 verdict，避免两处结论不一致
+// 仅当某场摘要相对上次发生变化时短暂高亮，约 1 秒后恢复；首次进入不高亮
+let glancePrev = null;      // 上次各场摘要文本快照
+let glanceTimer = null;
+// 把"还差 N 位队友 / 还需 N 位队友"里的数字加粗，并加「缺队友」标签辅助识别
+function renderLack(text, isVerdict){
+  const box = h('div', isVerdict ? 'vtxt' : 'g-sum');
+  const m = /还差\s*(\d+)\s*位队友|还需\s*(\d+)\s*位队友/.exec(text || '');
+  if (!m){ box.textContent = text || ''; return box; }
+  if (isVerdict) box.appendChild(h('span','lack-tag','缺队友'));
+  box.appendChild(h('span', null, (text || '').slice(0, m.index)));
+  box.appendChild(h('b', null, m[0]));
+  box.appendChild(h('span', null, (text || '').slice(m.index + m[0].length)));
+  return box;
+}
+function renderGlance(comps, animate){
+  const g = $('glance');
+  if (!g) return;
+  clearNode(g);
+  const title = h('div','g-title');
+  title.id = 'glanceTitle';
+  title.textContent = '结果速览';
+  g.appendChild(title);
+  // 资格总览：直接复用每场 verdict 的最终状态，每场只计一次
+  let nOk = 0, nGap = 0, nAsk = 0, nClosed = 0;
+  comps.forEach(comp => {
+    const k = comp._res.verdict.kind;
+    if (k === 'ok') nOk++;
+    else if (k === 'gap') nGap++;
+    else nAsk++; // verify / insufficient 计入待核实
+    const t = comp._res.time;
+    if (t && t.short === '报名已截止') nClosed++;
+  });
+  let statTxt = '共 ' + comps.length + ' 场：' + nOk + ' 场符合、' + nAsk + ' 场待核实、' + nGap + ' 场不符合';
+  if (nClosed) statTxt += '；另有 ' + nClosed + ' 场报名已截止（不计入资格统计）';
+  const stats = h('div','g-stats');
+  stats.textContent = statTxt;
+  g.appendChild(stats);
+  // 筛选条：互斥，默认全部
+  const filters = h('div','g-filters');
+  [['all','全部'],['ok','只看符合'],['gap','只看有差距']].forEach(f => {
+    const b = h('button','g-chip' + (state.glanceFilter === f[0] ? ' on' : ''), f[1]);
+    b.type = 'button';
+    b.addEventListener('click', () => { state.glanceFilter = f[0]; renderGlance(comps, false); });
+    filters.appendChild(b);
+  });
+  g.appendChild(filters);
+  const prev = glancePrev;
+  const snap = {};
+  comps.forEach((comp, ci) => {
+    const v = comp._res.verdict;
+    const row = h('div','g-row');
+    const left = h('div','g-left');
+    const nm = h('span','g-name', comp.name || '未命名比赛');
+    nm.title = '跳到该场比赛的详细结果';
+    nm.addEventListener('click', () => {
+      const target = document.getElementById('glancecard_' + ci);
+      if (target){ target.scrollIntoView({ behavior:'smooth', block:'start' }); }
+    });
+    left.appendChild(nm);
+    const kind = v.kind === 'ok' ? 'ok' : v.kind === 'gap' ? 'gap' : 'verify';
+    left.appendChild(badgeEl(kind, v.badge));
+    const sum = renderLack(v.text, false);
+    row.dataset.ci = String(ci);
+    row.dataset.kind = (v.kind === 'ok') ? 'ok' : (v.kind === 'gap') ? 'gap' : 'ask';
+    row.appendChild(left);
+    row.appendChild(sum);
+    // 变化标记：与上次同场摘要比较
+    const key = comp.name || ('c' + ci);
+    snap[key] = v.text;
+    if (animate && prev && prev[key] !== undefined && prev[key] !== v.text){
+      row.classList.add('g-changed');
+      row.appendChild(h('span','g-tag','已更新'));
+    }
+    g.appendChild(row);
+  });
+  glancePrev = snap;
+  applyGlanceFilter(comps);
+  // 短暂高亮后恢复
+  if (glanceTimer){ clearTimeout(glanceTimer); glanceTimer = null; }
+  if (animate){
+    glanceTimer = setTimeout(() => {
+      [].slice.call(g.children).forEach(r => {
+        if (!r.classList || !r.classList.contains('g-changed')) return;
+        r.classList.remove('g-changed');
+        [].slice.call(r.children).forEach(c => { if (c.classList && c.classList.contains('g-tag')) c.remove(); });
+      });
+      glanceTimer = null;
+    }, 1000);
+  }
+}
+
+/* SECTION: glance filter */
+// 按当前筛选，同步隐藏不匹配的速览行与对应详细卡片；顶部总数始终按本轮全部统计
+function applyGlanceFilter(comps){
+  const g = $('glance');
+  if (!g) return;
+  const matrix = $('matrix');
+  const f = state.glanceFilter || 'all';
+  let shown = 0;
+  comps.forEach((comp, ci) => {
+    const k = comp._res.verdict.kind;
+    let match = (f === 'all') || (f === 'ok' && k === 'ok') || (f === 'gap' && k === 'gap');
+    if (match) shown++;
+    if (matrix){
+      [].slice.call(matrix.querySelectorAll('[data-ci="' + ci + '"]')).forEach(cell => {
+        cell.style.display = match ? '' : 'none';
+      });
+    }
+  });
+  if (g){
+    [].slice.call(g.querySelectorAll('.g-row')).forEach(r => {
+      const k = r.dataset.kind;
+      const match = (f === 'all') || (f === 'ok' && k === 'ok') || (f === 'gap' && k === 'gap');
+      r.style.display = match ? '' : 'none';
+    });
+    const old = g.querySelector('.g-empty');
+    if (old) old.remove();
+    if (shown === 0 && f !== 'all'){
+      const empty = h('div','g-empty');
+      empty.appendChild(h('span', null, f === 'ok' ? '没有符合的比赛。' : '没有有差距的比赛。'));
+      const all = h('button','btn sm ghost','查看全部'); all.type = 'button';
+      all.addEventListener('click', () => { state.glanceFilter = 'all'; renderGlance(comps, false); });
+      empty.appendChild(all);
+      g.appendChild(empty);
+    }
+  }
+}
+
+/* SECTION: live recompute */
+const MIN_SIZE = 1, MAX_SIZE = 99;
+function syncSizeBar(){
+  const p = state.profile || {};
+  const nt = !!p.noTeam;
+  const inp = $('sizeInput'), btn = $('btnNoTeam'), note = $('sizeNote');
+  const cur = (Number(p.teamSize) >= 1) ? Math.floor(Number(p.teamSize)) : 1;
+  if (inp){ inp.disabled = nt; inp.style.opacity = nt ? '0.5' : '1'; inp.value = nt ? '' : String(cur); }
+  const sm = $('sizeMinus'), sp = $('sizePlus');
+  if (sm){ sm.disabled = nt || cur <= MIN_SIZE; sm.classList.toggle('disabled', sm.disabled); }
+  if (sp){ sp.disabled = nt || cur >= MAX_SIZE; sp.classList.toggle('disabled', sp.disabled); }
+  if (btn){ btn.textContent = nt ? '已选：还没组队' : '我还没组队'; btn.classList.toggle('primary', nt); btn.classList.toggle('ghost', !nt); }
+  if (note) note.textContent = nt ? '还没组队：按你 1 人算差距，组好队再点按钮取消即可。' : '改数字立刻重算，不用重新粘贴简章或分析。';
+}
+// 统一处理一次人数变更：夹在上下限内、只重算一次、非示例同步写回常用资料
+function applySize(n){
+  if (!state.profile) state.profile = { other:{}, school_map:{} };
+  let v = Math.floor(Number(n));
+  if (!(v >= 1)) v = 1;
+  if (v > MAX_SIZE) v = MAX_SIZE;
+  if (state.profile.noTeam) state.profile.noTeam = false;
+  if (state.profile.teamSize === v){ syncSizeBar(); return; }
+  state.profile.teamSize = v;
+  if (!state.demo) saveProfile(state.profile);
+  try {
+    buildResult._animate = true;
+    buildResult();
+    toast('已按 ' + v + ' 人重算');
+  } catch(e){
+    toast('重算失败：' + ((e && e.message) ? e.message : String(e)));
+  }
+}
+$('sizeInput').addEventListener('input', () => {
+  const n = Number($('sizeInput').value);
+  if (n >= 1) applySize(n);
+});
+const _sm = $('sizeMinus'), _sp = $('sizePlus');
+if (_sm) _sm.addEventListener('click', () => applySize((Number(state.profile && state.profile.teamSize) || 1) - 1));
+if (_sp) _sp.addEventListener('click', () => applySize((Number(state.profile && state.profile.teamSize) || 1) + 1));
+$('btnNoTeam').addEventListener('click', () => {
+  if (!state.profile) state.profile = { other:{}, school_map:{} };
+  state.profile.noTeam = !state.profile.noTeam;
+  if (state.profile.noTeam && !(Number(state.profile.teamSize) >= 1)) state.profile.teamSize = 0;
+  if (!state.demo) saveProfile(state.profile);
+  try {
+    buildResult._animate = true;
+    buildResult();
+    toast(state.profile.noTeam ? '已切换到「还没组队」视角' : '已恢复按队伍人数计算');
+  } catch(e){
+    toast('重算失败：' + ((e && e.message) ? e.message : String(e)));
+  }
+});
+
+/* SECTION: me modal */
+const TAG_PRESET = ['设计','编程','文案','剪辑'];
+function normFavName(f){ return (f && typeof f === 'object') ? (f.name || '') : String(f || ''); }
+function todoDue(t){
+  if (!t.dueAt) return { txt:'', urgent:false, over:false };
+  const d = deadlineCountdown(t.dueAt);
+  if (!d || !d.short) return { txt:'截止时间待核实', urgent:false, over:false };
+  const over = d.short === '已逾期' || d.over === true;
+  const urgent = !over && (d.days !== undefined && d.days <= 3);
+  return { txt: d.short, urgent: urgent || over, over: over };
+}
+let meTab = 'fav';
+function renderMe(){
+  const body = $('meBody');
+  if (!body) return;
+  clearNode(body);
+  if (!state.profile) state.profile = loadProfile() || { other:{}, school_map:{}, tags:[] };
+  const p = state.profile;
+  if (!Array.isArray(p.tags)) p.tags = [];
+
+  // ① 基本信息
+  const s1 = h('div','me-sec');
+  s1.appendChild(h('div','me-sec-t','基本信息'));
+  s1.appendChild(h('div','me-sec-h','都可以跳过，只保存在当前浏览器。'));
+  [['name','名字或昵称'],['school','学校'],['grade','年级'],['major','专业']].forEach(f => {
+    const lab = h('label','me-field');
+    lab.appendChild(h('span', null, f[1]));
+    const inp = h('input'); inp.type='text'; inp.value = p[f[0]] || ''; inp.placeholder='可留空';
+    inp.addEventListener('input', () => { p[f[0]] = inp.value; });
+    lab.appendChild(inp); s1.appendChild(lab);
+  });
+  body.appendChild(s1);
+
+  // ② 组队信息
+  const s2 = h('div','me-sec');
+  s2.appendChild(h('div','me-sec-t','组队信息'));
+  const ntLab = h('label','me-check');
+  const ntChk = h('input'); ntChk.type='checkbox'; ntChk.checked = !!p.noTeam;
+  ntChk.addEventListener('change', () => { p.noTeam = ntChk.checked; renderMe(); });
+  ntLab.appendChild(ntChk); ntLab.appendChild(h('span', null, '我还没组队'));
+  s2.appendChild(ntLab);
+  if (!p.noTeam){
+    const szLab = h('label','me-field');
+    szLab.appendChild(h('span', null, '当前队伍人数（含你自己）'));
+    const szInp = h('input'); szInp.type='number'; szInp.min='1'; szInp.max='99'; szInp.inputMode='numeric';
+    szInp.value = (Number(p.teamSize)>=1) ? String(Math.floor(Number(p.teamSize))) : '1';
+    szInp.addEventListener('input', () => { const n=Number(szInp.value); if(n>=1) p.teamSize=Math.floor(n); });
+    szLab.appendChild(szInp); s2.appendChild(szLab);
+  }
+  const tmLab = h('label','me-field'); tmLab.appendChild(h('span', null, '队友昵称（用顿号分开）'));
+  const tmInp = h('input'); tmInp.type='text'; tmInp.value=p.teammates||''; tmInp.placeholder='可留空';
+  tmInp.addEventListener('input', () => { p.teammates = tmInp.value; });
+  tmLab.appendChild(tmInp); s2.appendChild(tmLab);
+  const roLab = h('label','me-field'); roLab.appendChild(h('span', null, '还缺的角色'));
+  const roInp = h('input'); roInp.type='text'; roInp.value=p.roles||''; roInp.placeholder='如：缺一名剪辑';
+  roInp.addEventListener('input', () => { p.roles = roInp.value; });
+  roLab.appendChild(roInp); s2.appendChild(roLab);
+  body.appendChild(s2);
+
+  // ③ 我的标签（仅记录特长，不影响资格判断）
+  const s3 = h('div','me-sec');
+  s3.appendChild(h('div','me-sec-t','我的标签'));
+  s3.appendChild(h('div','me-sec-h','记录你的特长；能否报名仍按简章明确写的条件判断。'));
+  const picks = h('div','tag-picks');
+  TAG_PRESET.concat(p.tags.filter(t => TAG_PRESET.indexOf(t) < 0)).forEach(t => {
+    const on = p.tags.indexOf(t) >= 0;
+    const b = h('button','tag-pick' + (on ? ' on' : ''), (on ? '✓ ' : '') + t);
+    b.type='button';
+    b.addEventListener('click', () => {
+      const i = p.tags.indexOf(t);
+      if (i >= 0) p.tags.splice(i,1); else p.tags.push(t);
+      renderMe();
+    });
+    picks.appendChild(b);
+  });
+  s3.appendChild(picks);
+  const addRow = h('div','row');
+  const tagInp = h('input'); tagInp.type='text'; tagInp.placeholder='自定义标签'; tagInp.style.flex='1';
+  const tagAdd = h('button','btn sm ghost','添加'); tagAdd.type='button';
+  tagAdd.addEventListener('click', () => {
+    const v = tagInp.value.trim();
+    if (v && p.tags.indexOf(v) < 0){ p.tags.push(v); renderMe(); }
+  });
+  tagInp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); tagAdd.click(); } });
+  addRow.appendChild(tagInp); addRow.appendChild(tagAdd); s3.appendChild(addRow);
+  body.appendChild(s3);
+
+  // ④ 我的比赛（收藏 / 已报名 / 参加过）
+  const s4 = h('div','me-sec');
+  s4.appendChild(h('div','me-sec-t','我的比赛'));
+  const tabs = h('div','me-tabs');
+  [['fav','收藏'],['applied','已报名'],['attended','参加过']].forEach(t => {
+    const b = h('button','me-tab' + (meTab === t[0] ? ' on' : ''), t[1]);
+    b.type='button';
+    b.addEventListener('click', () => { meTab = t[0]; renderMe(); });
+    tabs.appendChild(b);
+  });
+  s4.appendChild(tabs);
+  const list = h('div','me-list');
+  if (meTab === 'fav'){
+    const names = (state.favs || []).map(normFavName).filter(Boolean);
+    if (!names.length) list.appendChild(h('div','me-empty','还没有收藏，去比赛列表点 ☆ 收藏。'));
+    names.forEach(nm => list.appendChild(h('div','me-item', nm)));
+  } else {
+    const status = meTab;
+    const rows = state.mycomps.filter(m => m[status]);
+    if (!rows.length) list.appendChild(h('div','me-empty', '这里还是空的，可在结果页详情里标记。'));
+    rows.forEach(m => {
+      const it = h('div','me-item');
+      it.appendChild(h('span', null, m.name + (m.edition ? ('　' + m.edition) : '')));
+      const undo = h('button','btn sm ghost','撤销'); undo.type='button';
+      undo.addEventListener('click', () => { setMycompStatus(m.name, m.edition, status, false); renderMe(); });
+      it.appendChild(undo);
+      list.appendChild(it);
+    });
+  }
+  s4.appendChild(list);
+  body.appendChild(s4);
+
+  // ⑤ 我的待办
+  const s5 = h('div','me-sec');
+  s5.appendChild(h('div','me-sec-t','我的待办'));
+  const addBox = h('div','row');
+  const tInp = h('input'); tInp.type='text'; tInp.placeholder='事项名'; tInp.style.flex='2';
+  const tDue = h('input'); tDue.type='date'; tDue.style.flex='1';
+  const tAdd = h('button','btn sm primary','新增'); tAdd.type='button';
+  tAdd.addEventListener('click', () => {
+    const title = tInp.value.trim();
+    if (!title){ $('meMsg').textContent='先写事项名。'; return; }
+    state.todos.push({ id:newId(), title:title, dueAt: tDue.value || '' });
+    saveTodos(); renderMe();
+  });
+  addBox.appendChild(tInp); addBox.appendChild(tDue); addBox.appendChild(tAdd);
+  s5.appendChild(addBox);
+  const todoList = h('div','me-list');
+  const pend = state.todos.filter(t => !t.done).sort((a,b) => {
+    if (!a.dueAt && !b.dueAt) return 0;
+    if (!a.dueAt) return 1; if (!b.dueAt) return -1;
+    return a.dueAt < b.dueAt ? -1 : 1;
+  });
+  const done = state.todos.filter(t => t.done);
+  if (!state.todos.length) todoList.appendChild(h('div','me-empty','还没有待办事项。'));
+  pend.forEach(t => todoList.appendChild(renderTodo(t)));
+  if (done.length){
+    const dt = h('div','me-sec-h','已完成（' + done.length + '）');
+    todoList.appendChild(dt);
+    done.forEach(t => todoList.appendChild(renderTodo(t)));
+  }
+  s5.appendChild(todoList);
+  body.appendChild(s5);
+
+  // ⑥ 组队广场
+  const s6 = h('div','me-sec');
+  s6.appendChild(h('div','me-sec-t','组队广场'));
+  s6.appendChild(h('div','me-sec-h','缺人时可发一条招募，发布后显示在下方，别人能看到也能收藏。'));
+  const rComp = h('input'); rComp.type='text'; rComp.placeholder='比赛名';
+  const rRole = h('input'); rRole.type='text'; rRole.placeholder='还缺什么角色（如：队长/剪辑）';
+  const rSkill = h('input'); rSkill.type='text'; rSkill.placeholder='需要什么技能（如：会PS/会编程）';
+  const rBox1 = h('div','row'); rBox1.appendChild(rComp); rBox1.appendChild(rRole);
+  const rPub = h('button','btn sm primary','发布招募'); rPub.type='button';
+  const rBox2 = h('div','row'); rBox2.appendChild(rSkill); rBox2.appendChild(rPub);
+  rPub.addEventListener('click', () => {
+    const comp = rComp.value.trim();
+    const role = rRole.value.trim();
+    if (!comp){ $('meMsg').textContent='先写比赛名。'; return; }
+    if (!role){ $('meMsg').textContent='写一下还缺什么角色。'; return; }
+    const pName = (state.profile && state.profile.name) ? state.profile.name.trim() : '';
+    state.recruits.unshift({ id:newId(), comp:comp, role:role, skill:rSkill.value.trim(), by:pName, at:Date.now() });
+    saveRecruits(); renderMe();
+  });
+  s6.appendChild(rBox1); s6.appendChild(rBox2);
+  const rList = h('div','me-list');
+  if (!state.recruits.length) rList.appendChild(h('div','me-empty','广场暂无招募，先发布一条吧。'));
+  state.recruits.forEach(r => rList.appendChild(renderRecruit(r)));
+  s6.appendChild(rList);
+  body.appendChild(s6);
+}
+function renderRecruit(r){
+  const key = 'recruit_' + r.id;
+  const it = h('div','me-item');
+  const main = h('div','rec-main');
+  const t1 = h('div','rec-title');
+  t1.appendChild(h('span','rec-comp', r.comp || '未命名比赛'));
+  t1.appendChild(h('span','rec-role','缺：' + (r.role || '未填')));
+  main.appendChild(t1);
+  if (r.skill) main.appendChild(h('div','rec-sub','需技能：' + r.skill));
+  const who = r.by ? ('发起人：' + r.by) : '发起人：未署名';
+  main.appendChild(h('div','rec-sub dim', who));
+  it.appendChild(main);
+  const favd = isFav({ id:key });
+  const star = h('button','btn sm fav-star ' + (favd ? 'primary' : 'ghost'), favd ? '★ 已收藏' : '☆ 收藏');
+  star.type = 'button';
+  star.addEventListener('click', () => {
+    toggleFav({ id:key });
+    const on = isFav({ id:key });
+    star.classList.toggle('primary', on); star.classList.toggle('ghost', !on);
+    star.textContent = on ? '★ 已收藏' : '☆ 收藏';
+    star.classList.remove('pop'); void star.offsetWidth; star.classList.add('pop');
+  });
+  it.appendChild(star);
+  const del = h('button','btn sm ghost rec-del','删除'); del.type='button';
+  del.addEventListener('click', () => {
+    state.recruits = state.recruits.filter(x => x.id !== r.id);
+    saveRecruits(); renderMe();
+  });
+  it.appendChild(del);
+  return it;
+}
+function renderTodo(t){
+  const it = h('div','me-item' + (t.done ? ' done' : ''));
+  const chk = h('input'); chk.type='checkbox'; chk.checked = !!t.done;
+  chk.addEventListener('change', () => { t.done = chk.checked; saveTodos(); renderMe(); });
+  it.appendChild(chk);
+  const txt = h('span','todo-txt'); txt.textContent = t.title;
+  it.appendChild(txt);
+  if (t.dueAt && !t.done){
+    const due = todoDue(t);
+    const dEl = h('span','todo-due' + (due.urgent ? ' todo-urgent' : ''));
+    dEl.textContent = due.txt;
+    it.appendChild(dEl);
+  }
+  const del = h('button','btn sm ghost','删'); del.type='button';
+  del.addEventListener('click', () => {
+    state.todos = state.todos.filter(x => x.id !== t.id);
+    saveTodos(); renderMe();
+  });
+  it.appendChild(del);
+  return it;
+}
+function openMe(){ renderMe(); $('meMsg').textContent=''; $('maskMe').classList.add('show'); }
+function closeMe(){ $('maskMe').classList.remove('show'); }
+$('btnMe').addEventListener('click', openMe);
+$('btnMeClose').addEventListener('click', closeMe);
+$('btnMeSave').addEventListener('click', () => {
+  if (state.demo){ $('meMsg').textContent='演示案例里不保存真实资料，请退出示例后再填。'; return; }
+  const ok = saveProfile(state.profile);
+  saveMycomps(); saveTodos();
+  $('meMsg').textContent = ok ? '已保存到当前浏览器。' : '保存失败，浏览器可能禁用了本地存储。';
+});
+
+/* SECTION: copy lists */
+function checklistLines(comps){
+  const lines = [];
+  comps.forEach(comp => {
+    const res = comp._res || evaluate(comp, state.profile);
+    lines.push('【' + (comp.name || '未命名比赛') + '】结论：' + res.verdict.text);
+    res.rows.forEach(r => {
+      if (r.state === 'gap'){
+        if (r.key === 'teamSize' && /还差/.test(r.text)) lines.push('  · 还差 ' + (r.text.match(/\d+/) || ['?'])[0] + ' 位队友，把人数补到简章要求区间。');
+        else lines.push('  · 待解决（' + CAT_LABEL[r.key] + '）：' + r.text + '；原文：' + (r.cond ? r.cond.quote : '—'));
+      } else if (r.state === 'verify'){
+        lines.push('  · 待确认（' + CAT_LABEL[r.key] + '）：' + (r.ask || r.text));
+      } else if (r.state === 'need'){
+        lines.push('  · 待补：你的' + CAT_LABEL[r.key] + '信息还没填。');
+      }
+    });
+    lines.push('  · 报名时间：' + res.time.text);
+    lines.push('');
+  });
+  return lines.join('\n').trim();
+}
+function askLines(comps){
+  const lines = [];
+  comps.forEach(comp => {
+    const res = comp._res || evaluate(comp, state.profile);
+    res.rows.concat([res.time]).forEach(r => { if (r.ask) lines.push('【' + (comp.name || '未命名比赛') + '】' + r.ask); });
+  });
+  return lines.join('\n');
+}
+function renderCopyPreview(comps){
+  const box = $('copyPreview');
+  clearNode(box);
+  box.textContent = checklistLines(comps) || '没有需要准备的事项。';
+}
+function copyText(text, okMsg, preview){
+  if (!text){ toast('这一项没有可复制的内容'); return; }
+  const done = () => { toast(okMsg); if (preview !== undefined) $('copyPreview').textContent = preview; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+  else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done){
+  const ta = h('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); done(); } catch(e){ toast('复制没成功，可以在下方预览里手动选中'); }
+  document.body.removeChild(ta);
+}
+$('btnCopyCheck').addEventListener('click', () => copyText(checklistLines(state.comps.filter(c => c.status === 'ready')), '准备清单已复制'));
+$('btnCopyAsk').addEventListener('click', () => {
+  const t = askLines(state.comps.filter(c => c.status === 'ready'));
+  copyText(t, '询问话术已复制（可直接粘给老师）', t || '没有需要询问主办方的事项。');
+});
+
+/* SECTION: nav */
+$('btnAdd').addEventListener('click', () => {
+  if (state.comps.length >= 3) return;
+  state.comps.push({ id:newId(), name:'', text:'', status:'idle', error:'', conds:[], source:'' });
+  renderComps();
+});
+$('btnExtract').addEventListener('click', startExtract);
+$('btnBackForm').addEventListener('click', () => { state.formError = ''; state.formErrors = {}; renderForm(); show('form'); });
+$('btnRestart').addEventListener('click', () => {
+  exitDemo();
+  state.comps = [ { id:newId(), name:'', text:'', status:'idle', error:'', conds:[], source:'' } ];
+  state.demo = false;
+  state.formError = '';
+  state.formErrors = {};
+  renderComps();
+  show('input');
+});
+
+/* SECTION: find nav */
+$('findSearch').addEventListener('input', () => { feedView.search = $('findSearch').value; renderFind(); });
+(function(){
+  const mj = $('findMajor');
+  if (mj) mj.addEventListener('input', () => { feedView.major = mj.value; renderFind(); });
+  document.querySelectorAll('.major-pill').forEach(p => {
+    p.addEventListener('click', () => {
+      const m = p.getAttribute('data-major') || '';
+      feedView.major = ((feedView.major || '').trim() === m) ? '' : m;
+      renderFind();
+    });
+  });
+})();
+$('findSort').addEventListener('change', () => { feedView.sort = $('findSort').value; renderFind(); });
+$('findSortDeadline').addEventListener('click', () => { feedView.sort = 'deadline'; renderFind(); });
+$('findSortName').addEventListener('click', () => { feedView.sort = 'name'; renderFind(); });
+$('findSortMatch').addEventListener('click', () => { feedView.sort = 'match'; renderFind(); });
+$('findOpenOnly').addEventListener('click', () => { feedView.openOnly = !feedView.openOnly; renderFind(); });
+$('findFavOnly').addEventListener('click', () => { feedView.favOnly = !feedView.favOnly; renderFind(); });
+$('btnUsePicked').addEventListener('click', usePicked);
+$('btnExportIcs').addEventListener('click', () => exportIcs(state.comps.filter(c => c.status === 'ready')));
+$('btnGoPaste').addEventListener('click', () => { exitDemo(); renderComps(); show('input'); });
+$('btnBackFind').addEventListener('click', () => { exitDemo(); show('find'); });
+$('btnManageFeed').addEventListener('click', () => { renderFeedModal(); $('maskFeed').classList.add('show'); });
+$('btnFeedClose').addEventListener('click', () => $('maskFeed').classList.remove('show'));
+$('btnAiCfg').addEventListener('click', openAiModal);
+$('btnAiCfg2').addEventListener('click', openAiModal);
+$('btnMatGen').addEventListener('click', genDraft);
+$('btnMatCopy').addEventListener('click', copyDraft);
+$('matSel').addEventListener('change', showMatHint);
+$('btnFeedSaveSrc').addEventListener('click', () => {
+  const n = saveSourcesFromText();
+  toast(n ? ('已保存 ' + n + ' 个来源地址') : '来源地址已清空');
+});
+$('btnFeedCheck').addEventListener('click', () => {
+  if (saveSourcesFromText().length) checkSources();
+  else $('feedMsg').textContent = '先填写至少一个来源地址，或改用下面的导入文件。';
+});
+$('btnFeedImport').addEventListener('click', () => $('feedFile').click());
+$('feedFile').addEventListener('change', () => {
+  const inp = $('feedFile');
+  const file = inp.files && inp.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const ok = importFeedJson(String(reader.result || ''), '导入文件：' + file.name);
+    if (ok) $('feedMsg').textContent = '导入成功：' + file.name;
+    else $('feedMsg').textContent = '导入失败，已保留原列表。';
+    renderFeedModal();
+    if (ok) $('feedMsg').textContent = '导入成功：' + file.name;
+  };
+  reader.onerror = () => { $('feedMsg').textContent = '文件读取失败。'; };
+  reader.readAsText(file);
+  inp.value = '';
+});
+$('btnFeedReset').addEventListener('click', () => {
+  state.feed = seedFeed();
+  saveFeed(state.feed);
+  feedView.picked = {};
+  renderFeedModal();
+  renderFind();
+  toast('已恢复内置演示列表');
+});
+
+/* SECTION: init */
+state.feed = loadFeed();
+saveFeed(state.feed);
+renderComps();
+renderFind();
+show('find');
+maybeAutoCheck();
+</script>
+</body>
+</html>
