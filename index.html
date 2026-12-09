@@ -1565,14 +1565,14 @@ const feedView = { search:'', major:'', sort:'deadline', openOnly:false, favOnly
 
 // 专业模糊匹配：把常用说法扩展成同义词族，命中比赛名称/简章原文即算相关
 const MAJOR_SYNONYMS = {
-  '视觉传达': ['视觉传达','视觉传达设计','设计','数字媒体','数字艺术','美术','广告','艺术','传达'],
-  '设计': ['设计','视觉传达','数字媒体','美术','艺术','广告','工业设计','服装'],
-  '计算机': ['计算机','软件','信息','网络','人工智能','智能','数据','电子','物联网'],
-  '数学': ['数学','统计','数据','建模','数量','应用数学'],
-  '经管': ['经济','管理','金融','会计','工商','营销','商务','能源经济'],
-  '机械': ['机械','机电','制造','车辆','自动化','工业工程','精密'],
-  '生物': ['生物','生命科学','生命','医学','制药','生化','食品','生态环境'],
-  '版画': ['设计','视觉传达','数字媒体','美术','艺术','广告','工业设计','服装','版画']
+  '视觉传达': ['视觉传达','视觉传达设计','数字媒体','数字艺术','美术','广告设计','插画','平面设计','传达设计'],
+  '设计': ['设计','视觉传达','数字媒体','美术','艺术','工业设计','服装设计','环境设计','产品设计','动画','数字艺术','广告'],
+  '计算机': ['计算机','软件','程序设计','编程','算法','人工智能','物联网','网络工程','软件工程','信息技术'],
+  '数学': ['数学','统计','应用数学','概率论','数量关系','运筹','建模'],
+  '经管': ['经济','金融','会计','工商管理','市场营销','商务','物流','供应链','企业管理','能源经济','电子商务'],
+  '机械': ['机械','机电','制造','车辆','自动化','工业工程','精密','机械工程'],
+  '生物': ['生物','生命科学','制药','生化','生物化工','食品科学','生态学','基因'],
+  '版画': ['版画','美术','视觉传达','数字媒体','艺术设计','插画','平面']
 };
 function majorHay(r){
   return (String(r.name||'') + ' ' + String(r.rules||'') + ' ' + String(r.quoteSource||'') + ' ' + String(r.organizer||'')).toLowerCase();
@@ -1618,8 +1618,13 @@ function renderFind(){
   const f = state.feed;
   const meta = $('feedMeta');
   clearNode(meta);
-  const total = (f.records || []).length;
-  meta.textContent = '共 ' + total + ' 场 · ' + (f.updatedAt ? ('已更新 ' + fmtDateTime(f.updatedAt).slice(11)) : '内置真实赛事');
+  const allTotal = (f.records || []).length;
+  const shownTotal = visibleFeedRecords().length;
+  const filtering = (feedView.search.trim() || (feedView.major || '').trim() || feedView.openOnly || feedView.favOnly);
+  const timeTxt = f.updatedAt ? ('已更新 ' + fmtDateTime(f.updatedAt).slice(11)) : '内置真实赛事';
+  meta.textContent = filtering
+    ? ('筛出 ' + shownTotal + ' 场 · 共 ' + allTotal + ' 场 · ' + timeTxt)
+    : ('共 ' + allTotal + ' 场 · ' + timeTxt);
 
   if ($('findSearch').value !== feedView.search) $('findSearch').value = feedView.search;
   const mj = $('findMajor'); if (mj && mj.value !== feedView.major) mj.value = feedView.major;
