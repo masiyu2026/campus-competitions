@@ -1,0 +1,35 @@
+# 竞赛公告来源列表。type: list=公告列表页（会进详情页）, detail=单篇公告详情页
+# 每条必须有官方链接；抓取后按 url 去重，已有则只在内容变化时更新。
+sources:
+  - name: "蓝桥杯大赛官网·个人赛"
+    url: "https://dasai.lanqiao.cn/pages/v7/dasai/competition/individual_competition.html"
+    organizer: "蓝桥杯全国大学生软件和信息技术大赛组委会"
+    type: detail
+  - name: "全国大学生数学建模竞赛通知"
+    url: "https://www.mcm.edu.cn/html_cn/node/d6fd7a0ee8f3a3d525e30af1c365fcec.html"
+    organizer: "中国工业与应用数学学会"
+    type: detail
+  - name: "数维杯官网公告"
+    url: "https://www.nmmcm.org.cn/News/225.html"
+    organizer: "数维杯组织委员会"
+    type: detail
+  - name: "中国信息安全测评中心·信息安全竞赛"
+    url: "https://www.itsec.gov.cn/zxxw/202611/t20261112_282181.html"
+    organizer: "中国信息安全测评中心"
+    type: detail
+  - name: "生命科学竞赛（高校教务处转发）"
+    url: "https://www.csust.edu.cn/jwc/info/1101/8262.htm"
+    organizer: "全国大学生生命科学竞赛委员会"
+    type: detail
+  - name: "能源经济学术创意大赛（高校转发）"
+    url: "https://bs.bistu.edu.cn/tzgg/e0afc03ca6c841df9ae576ec9dee0e21.htm"
+    organizer: "中国优选法统筹法与经济数学研究会"
+    type: detail
+  - name: "精雕杯毕业设计大赛（高校转发学会通知）"
+    url: "https://sme.swjtu.edu.cn/info/1097/67341.htm"
+    organizer: "中国机械工程学会"
+    type: detail
+  - name: "全国高校计算机能力挑战赛官网"
+    url: "http://ncccu.org.cn/index/Paper/case3.html"
+    organizer: "全国高等学校计算机教育研究会"
+    type: detail
