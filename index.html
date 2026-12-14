@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="竞赛筛选器">
+<script>(function(){try{var t=localStorage.getItem("ccf_theme");if(t)t=JSON.parse(t);if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}})();</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -139,6 +140,43 @@ nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);back
 .avatar{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--navy2),var(--gold));color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;flex:none}
 .site-footer{margin:28px 4px 8px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.7}
 .share-btn{min-height:44px;margin-top:10px;padding:11px 24px;border-radius:999px;background:var(--navy2);color:#fff;font-size:14px;font-weight:650;transition:transform .18s var(--ease)}
+.theme-btn{margin-left:auto;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:var(--gold2);display:flex;align-items:center;justify-content:center;flex:none}
+.theme-btn svg{width:21px;height:21px}
+.soon-wrap{margin-bottom:14px}
+.soon-title{font-size:14px;font-weight:750;color:var(--red);margin:0 2px 8px}
+.soon-strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.soon-strip::-webkit-scrollbar{display:none}
+.soon-item{flex:none;max-width:240px;text-align:left;background:var(--red-bg);border:1px solid rgba(180,35,24,.25);border-radius:14px;padding:11px 14px;color:var(--text)}
+.soon-item b{display:block;font-size:13.5px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.soon-item span{font-size:12.5px;font-weight:700;color:var(--red)}
+.fav-alert{background:var(--amber-bg);border:1px solid rgba(138,90,8,.35);color:var(--amber);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:650;margin-bottom:14px;line-height:1.6}
+.fav-alert button{color:inherit;font-weight:800;text-decoration:underline;padding:2px 4px}
+.tag.fit{background:var(--gold);color:#221a05;font-weight:800}
+.poster-img{width:100%;border-radius:14px;display:block}
+.footer-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+[data-theme="dark"]{--bg:#0b1626;--card:#16263f;--surface:#1e3353;--text:#eef3fa;--muted:#a9bcd6;--line:#2a4062;--navy2:#9db9dd;--gold-text:#e8c877;--green:#5fd69a;--green-bg:#123528;--red:#ff9d94;--red-bg:#3d1a16;--amber:#f0c36d;--amber-bg:#3a2c10;--pending:#bdb2ff;--pending-bg:#28224d;--shadow:0 8px 24px rgba(0,0,0,.35);--shadow-sm:0 3px 12px rgba(0,0,0,.3)}
+[data-theme="dark"] .searchbox input[type=text],[data-theme="dark"] .field input,[data-theme="dark"] .field select,[data-theme="dark"] .field textarea{background:#0f1e33}
+[data-theme="dark"] .searchbox input[type=text]:focus,[data-theme="dark"] .field input:focus,[data-theme="dark"] .field select:focus,[data-theme="dark"] .field textarea:focus{background:#12263f}
+[data-theme="dark"] .deadline{background:#0f1e33}
+[data-theme="dark"] .fav,[data-theme="dark"] .mark,[data-theme="dark"] .close{background:#1e3353;color:#a9bcd6}
+[data-theme="dark"] .fav.on{color:var(--gold2);background:var(--amber-bg)}
+[data-theme="dark"] .mark.on{background:var(--gold);color:#221a05}
+[data-theme="dark"] nav{background:rgba(13,26,45,.97);border-top-color:#2a4062}
+[data-theme="dark"] .sheet{background:#16263f}
+[data-theme="dark"] .rules{color:#d5e0ef}
+[data-theme="dark"] .reasons{color:#c3d2e6}
+[data-theme="dark"] pre.out{background:#0f1e33;border-color:#2a4062}
+[data-theme="dark"] .step i{background:#1e3353;color:#c9d6ea}
+[data-theme="dark"] .step.on{color:#fff}
+[data-theme="dark"] .step-line{background:#2a4062}
+[data-theme="dark"] .pill{color:#c9d6ea}
+[data-theme="dark"] .pill.on{background:var(--gold);color:#221a05}
+[data-theme="dark"] .btn{background:#2a4a7d;color:#fff}
+[data-theme="dark"] .btn.gold{background:var(--gold);color:#221a05}
+[data-theme="dark"] .btn.ghost{background:var(--surface);color:#c9d6ea}
+[data-theme="dark"] .tag{color:#c9d6ea}
+[data-theme="dark"] .todo{border-bottom-color:#2a4062}
+[data-theme="dark"] .skeleton i{background:linear-gradient(90deg,#1e3353 25%,#27405f 50%,#1e3353 75%);background-size:200% 100%}
 @media (min-width:721px){.sheet{border-radius:24px;margin-bottom:24px}.modal{align-items:center}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -146,7 +184,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);back
 <body>
 <div class="app">
 <header>
-  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg></div><div><h1>校园竞赛筛选器</h1><div class="sub">找比赛，先看报名条件</div></div></div>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg></div><div><h1>校园竞赛筛选器</h1><div class="sub">找比赛，先看报名条件</div></div><button class="theme-btn" id="themeBtn" type="button" aria-label="切换深色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg></button></div>
   <div class="stats">
     <div class="stat"><b id="stTotal">–</b><span>全部比赛</span></div>
     <div class="stat"><b id="stOpen">–</b><span>报名中</span></div>
@@ -162,6 +200,8 @@ nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);back
       <div class="step" data-step="3"><i>3</i>看结果</div>
     </div>
     <div id="find-list">
+      <div id="favAlert"></div>
+      <div id="soonStrip"></div>
       <div class="searchbox">
         <label class="sr-only" for="nameSearch">按比赛名称搜索</label><input type="text" id="nameSearch" autocomplete="off" placeholder="按比赛名称搜索">
         <label class="sr-only" for="majorSearch">按专业搜索</label><input type="text" id="majorSearch" autocomplete="off" placeholder="按专业搜索，可输入任意专业，如：版画">
@@ -231,7 +271,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);back
 </main>
 <footer class="site-footer">
   <div>数据来源：官方公告核对 · 截止以官网为准</div>
-  <button class="share-btn" id="shareBtn" type="button">分享给同学</button>
+  <div class="footer-btns"><button class="share-btn" id="shareBtn" type="button">分享给同学</button><button class="share-btn" id="posterBtn" type="button">生成分享海报</button></div>
 </footer>
 </div>
 <nav><div class="nav-inner">
@@ -266,6 +306,19 @@ function daysLeft(c){const d=deadline(c);if(!d)return null;return Math.ceil((d-n
 function fmtDate(d){return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日"}
 function catOf(c){const t=c.name+" "+(c.rules||"");for(const pair of CATS){if(pair[1].some(k=>t.includes(k)))return pair[0]}return"综合"}
 function majorHit(c,q){if(!q)return true;const t=(c.name+" "+(c.rules||"")+" "+(c.organizer||"")).toLowerCase();const words=[q].concat(SYN[q]||[]);return words.some(w=>t.includes(w.toLowerCase()))}
+function suitable(c){return !!(profile.major&&isOpen(c)&&majorHit(c,profile.major))}
+function renderSoon(){
+  const soon=comps.filter(c=>{const d=daysLeft(c);return isOpen(c)&&d!==null&&d<=7}).sort((a,b)=>deadline(a)-deadline(b));
+  $("soonStrip").innerHTML=soon.length?'<div class="soon-wrap"><div class="soon-title">快截止了 · 7天内</div><div class="soon-strip">'
+    +soon.map(c=>{const d=daysLeft(c);return '<button class="soon-item" data-detail="'+esc(c.name)+'"><b>'+esc(c.name)+'</b><span>'+(d<=0?"今天截止":"还剩 "+d+" 天")+' · '+fmtDate(deadline(c))+'</span></button>'}).join("")
+    +'</div></div>':"";
+}
+function renderFavAlert(){
+  const hit=comps.filter(c=>favorites.has(c.name)&&isOpen(c)&&daysLeft(c)!==null&&daysLeft(c)<=3).sort((a,b)=>deadline(a)-deadline(b));
+  $("favAlert").innerHTML=hit.length?'<div class="fav-alert" role="alert">你收藏的比赛快截止了：'
+    +hit.map(c=>'<button data-detail="'+esc(c.name)+'">'+esc(c.name)+'</button>（'+(daysLeft(c)<=0?"今天截止":"还剩 "+daysLeft(c)+" 天")+'）').join("、")
+    +'，别错过报名。</div>':"";
+}
 function saveAll(){store.set("selected",Array.from(selected));store.set("favorites",Array.from(favorites));store.set("marks",marks);store.set("profile",profile);store.set("todos",todos);store.set("teamPosts",teamPosts)}
 function cardHTML(c,idx){
   const open=isOpen(c),dl=daysLeft(c),fav=favorites.has(c.name),sel=selected.has(c.name),mark=marks[c.name];
@@ -277,16 +330,15 @@ function cardHTML(c,idx){
   const urgent=open&&dl!==null&&dl<=7;
   return '<article class="card" style="animation-delay:'+Math.min(idx*40,320)+'ms">'
   +'<button class="fav'+(fav?" on":"")+'" data-fav="'+esc(c.name)+'" aria-label="收藏这场比赛" aria-pressed="'+(fav?"true":"false")+'">'+(fav?"★":"☆")+'</button>'
-  +(c.edition?'<div class="edition">'+esc(c.edition)+'</div>':"")
   +'<h3>'+esc(c.name)+'</h3>'
   +'<div class="tags"><span class="tag '+(open?"open":"closed")+'">'+(open?"● 报名中":"已截止")+'</span>'
-  +'<span class="tag '+(c.verified?"verified":"pending")+'">'+(c.verified?"已核对官方公告":"待核实")+'</span>'
-  +'<span class="tag">'+esc(catOf(c))+'</span></div>'
+  +(suitable(c)?'<span class="tag fit">适合你</span>':"")
+  +'<span class="tag '+(c.verified?"verified":"pending")+'">'+(c.verified?"已核对官方公告":"待核实")+'</span></div>'
   +'<div class="deadline'+(urgent?" urgent":"")+'">截止 · '+esc(c.deadlineText||"")+'（'+dlText+'）</div>'
-  +(c.organizer?'<div class="meta">主办：'+esc(c.organizer)+'</div>':"")
   +'<div class="card-actions"><label class="checkrow"><input type="checkbox" data-select="'+esc(c.name)+'"'+(sel?" checked":"")+'>勾选对照</label>'
   +'<button class="btn ghost" data-detail="'+esc(c.name)+'">查看条件</button>'
   +(c.url?'<a class="btn" href="'+esc(c.url)+'" target="_blank" rel="noopener">官方公告</a>':"")
+  +(open&&deadline(c)?'<button class="btn ghost" data-ics="'+esc(c.name)+'">加入日历</button>':"")
   +'</div>'
   +'<div class="markrow"><button class="mark'+(mark==="joined"?" on":"")+'" data-mark="joined" data-name="'+esc(c.name)+'">已报名</button>'
   +'<button class="mark'+(mark==="done"?" on":"")+'" data-mark="done" data-name="'+esc(c.name)+'">参加过</button></div>'
@@ -306,6 +358,7 @@ function filtered(){
   });
   list.sort((a,b)=>{
     const oa=isOpen(a)?0:1,ob=isOpen(b)?0:1;if(oa!==ob)return oa-ob;
+    const sa=suitable(a)?0:1,sb=suitable(b)?0:1;if(sa!==sb)return sa-sb;
     const da=deadline(a),db=deadline(b);
     if(da&&db)return da-db;if(da)return -1;if(db)return 1;return 0;
   });
@@ -320,7 +373,7 @@ function renderPills(){
   $("catPills").innerHTML=cats.map(c=>'<button class="pill'+(category===c?" on":"")+'" data-cat="'+c+'">'+c+'</button>').join("");
 }
 function renderList(){
-  renderPills();
+  renderPills();renderSoon();renderFavAlert();
   const list=filtered();
   $("listCount").textContent="筛出 "+list.length+" 场 · 共 "+comps.length+" 场";
   $("compList").innerHTML=list.length?list.map(cardHTML).join(""):'<div class="empty">没有符合的比赛。<br>换个专业词，或者清掉筛选再看看。<br><button class="btn ghost" id="clearSearchBtn">清除搜索和筛选</button></div>';
@@ -506,14 +559,18 @@ function showDetail(name){
   +'<div class="tags"><span class="tag '+(isOpen(c)?"open":"closed")+'">'+(isOpen(c)?"● 报名中":"已截止")+'</span>'
   +'<span class="tag '+(c.verified?"verified":"pending")+'">'+(c.verified?"已核对官方公告":"待核实")+'</span></div>'
   +'<div class="deadline">截止 · '+esc(c.deadlineText||"")+'</div>'
+  +'<div class="meta">分类：'+esc(catOf(c))+(teamRange(c)?' · 队伍人数：'+teamRange(c)[0]+'–'+teamRange(c)[1]+' 人':'')+'</div>'
   +(c.organizer?'<div class="meta">主办：'+esc(c.organizer)+'</div>':"")
   +'<div class="rules" style="margin-top:12px">'+esc(c.rules||"暂无规则原文，请看官方公告。")+'</div>'
-  +(c.url?'<div style="height:14px"></div><a class="btn gold full" href="'+esc(c.url)+'" target="_blank" rel="noopener">打开官方公告</a>':"");
+  +(c.url?'<div style="height:14px"></div><a class="btn gold full" href="'+esc(c.url)+'" target="_blank" rel="noopener">打开官方公告</a>':"")
+  +(isOpen(c)&&deadline(c)?'<div style="height:9px"></div><button class="btn ghost full" data-ics="'+esc(c.name)+'">加入日历（导出 .ics）</button>':"");
   $("modal").classList.add("open");
 }
 document.addEventListener("click",e=>{
   const fav=e.target.closest("[data-fav]");
   if(fav){const n=fav.dataset.fav;favorites.has(n)?favorites.delete(n):favorites.add(n);saveAll();renderList();if($("view-mine").classList.contains("active"))renderMine();return}
+  const icsBtn=e.target.closest("[data-ics]");
+  if(icsBtn){const c=comps.find(x=>x.name===icsBtn.dataset.ics);if(c)exportOneICS(c);return}
   const det=e.target.closest("[data-detail]");
   if(det){showDetail(det.dataset.detail);return}
   const mark=e.target.closest("[data-mark]");
@@ -569,7 +626,7 @@ $("teamPostBtn").onclick=()=>{
 };
 $("saveProfileBtn").onclick=()=>{
   profile={name:$("pName").value.trim(),school:$("pSchool").value.trim(),grade:$("pGrade").value,major:$("pMajor").value.trim(),tags:$("pTags").value.trim()};
-  saveAll();renderMine();toast("已保存");
+  saveAll();renderMine();renderList();toast("已保存，适合你的比赛已排前面");
 };
 $("modalClose").onclick=()=>$("modal").classList.remove("open");
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("modal").classList.remove("open")});
@@ -604,6 +661,80 @@ $("shareBtn").addEventListener("click",async()=>{
   if(navigator.share){try{await navigator.share(shareData);return}catch(e){if(e&&e.name==="AbortError")return}}
   try{await navigator.clipboard.writeText(location.href);toast("链接已复制，发给同学吧")}
   catch(e){toast("复制失败，请长按地址栏复制链接")}
+});
+function exportOneICS(c){
+  const d=deadline(c);if(!d)return;
+  const e=new Date(d.getTime()+36e5);
+  const ics="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//campus-competition-filter//CN\r\n"
+    +"BEGIN:VEVENT\r\nUID:"+Date.now()+"@campus-competition\r\nDTSTAMP:"+icsDate(new Date())+"\r\nDTSTART:"+icsDate(d)+"\r\nDTEND:"+icsDate(e)
+    +"\r\nSUMMARY:"+c.name+" 报名截止\r\nDESCRIPTION:"+(c.deadlineText||"")+(c.url?" 官方公告："+c.url:"")+"\r\nEND:VEVENT\r\nEND:VCALENDAR";
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));
+  a.download=c.name+"-截止提醒.ics";a.click();URL.revokeObjectURL(a.href);
+  toast("已导出，打开文件即可加入日历");
+}
+function wrapText(ctx,text,x,y,maxW,lh,maxLines){
+  const chars=String(text).split("");let line="",lines=0;
+  for(const ch of chars){
+    if(ctx.measureText(line+ch).width>maxW&&line){ctx.fillText(line,x,y);y+=lh;lines++;line=ch;if(lines>=maxLines-1)break}
+    else line+=ch;
+  }
+  if(line&&lines<maxLines)ctx.fillText(line,x,y);
+  return y+lh;
+}
+function makePoster(){
+  const picks=comps.filter(c=>isOpen(c)&&deadline(c)).sort((a,b)=>deadline(a)-deadline(b)).slice(0,3);
+  const cv=document.createElement("canvas");cv.width=1080;cv.height=1440;
+  const x=cv.getContext("2d");
+  const g=x.createLinearGradient(0,0,1080,1440);g.addColorStop(0,"#12233d");g.addColorStop(1,"#1b3a6b");
+  x.fillStyle=g;x.fillRect(0,0,1080,1440);
+  x.fillStyle="#c9a24b";x.fillRect(0,0,1080,14);
+  x.strokeStyle="#e8c877";x.lineWidth=5;x.lineCap="round";x.lineJoin="round";
+  x.beginPath();x.moveTo(490,150);x.lineTo(590,150);x.lineTo(590,215);x.arc(540,215,50,0,Math.PI);x.lineTo(490,215);x.closePath();x.stroke();
+  x.beginPath();x.moveTo(540,265);x.lineTo(540,310);x.moveTo(495,325);x.lineTo(585,325);x.stroke();
+  x.textAlign="center";x.fillStyle="#ffffff";
+  x.font="800 92px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText("校园竞赛筛选器",540,470);
+  x.fillStyle="#e8c877";x.font="600 44px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText("找比赛，先看报名条件",540,550);
+  x.fillStyle="#c9d6ea";x.font="34px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText("按专业搜真实比赛 · 看截止 · 对照资格",540,625);
+  let y=740;
+  x.textAlign="left";
+  picks.forEach(c=>{
+    x.fillStyle="rgba(255,255,255,.08)";
+    x.beginPath();x.roundRect(90,y-52,900,150,24);x.fill();
+    x.fillStyle="#ffffff";x.font="700 38px 'PingFang SC','Microsoft YaHei',sans-serif";
+    wrapText(x,c.name,130,y,820,48,1);
+    x.fillStyle="#e8c877";x.font="600 34px 'PingFang SC','Microsoft YaHei',sans-serif";
+    x.fillText("截止 "+fmtDate(deadline(c)),130,y+58);
+    y+=185;
+  });
+  x.textAlign="center";x.fillStyle="#ffffff";
+  x.font="700 40px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText("masiyu2026.github.io/campus-competitions",540,1365);
+  cv.toBlob(blob=>{
+    const url=URL.createObjectURL(blob);
+    $("modalBody").innerHTML='<h3>分享海报</h3><img class="poster-img" src="'+url+'" alt="校园竞赛筛选器分享海报">'
+      +'<div style="height:14px"></div><a class="btn gold full" href="'+url+'" download="校园竞赛筛选器海报.png">下载海报</a>'
+      +'<div style="height:9px"></div><button class="btn ghost full" id="posterShareBtn">分享海报</button>';
+    $("modal").classList.add("open");
+    $("posterShareBtn").onclick=async()=>{
+      const file=new File([blob],"校园竞赛筛选器海报.png",{type:"image/png"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"校园竞赛筛选器"})}catch(e){}}
+      else toast("这个浏览器不支持直接分享，先下载再发吧");
+    };
+  },"image/png");
+}
+$("posterBtn").addEventListener("click",()=>{
+  if(!comps.length){toast("等比赛数据加载完再生成");return}
+  makePoster();
+});
+$("themeBtn").addEventListener("click",()=>{
+  const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
+  document.documentElement.dataset.theme=next;
+  store.set("theme",next);
+  toast(next==="dark"?"已切换深色模式":"已切换浅色模式");
 });
 loadData();
 </script>
