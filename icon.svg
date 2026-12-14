@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#12233d"/>
+  <!-- trophy handles -->
+  <path d="M150 128h-34c0 62 30 102 78 112" fill="none" stroke="#c9a24b" stroke-width="26" stroke-linecap="round"/>
+  <path d="M362 128h34c0 62-30 102-78 112" fill="none" stroke="#c9a24b" stroke-width="26" stroke-linecap="round"/>
+  <!-- trophy cup -->
+  <path d="M150 96h212v64c0 78-44 132-106 132S150 238 150 160z" fill="#c9a24b"/>
+  <rect x="150" y="96" width="212" height="22" fill="#e8c877"/>
+  <!-- check mark -->
+  <path d="M206 188l36 36 66-72" fill="none" stroke="#12233d" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- stem and base -->
+  <rect x="236" y="292" width="40" height="52" fill="#c9a24b"/>
+  <rect x="178" y="344" width="156" height="26" rx="8" fill="#c9a24b"/>
+  <rect x="156" y="382" width="200" height="34" rx="10" fill="#e8c877"/>
+</svg>
