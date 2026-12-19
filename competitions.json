@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T08:23:08+08:00",
+  "generatedAt": "2026-12-19T08:35:00+08:00",
   "note": "GitHub Actions 自动抓取；提取不到/正文为PDF/来源冲突 → verified:false（待核实）；无官方链接不入库；抓取失败保留旧记录。",
   "records": [
     {
@@ -443,6 +443,58 @@
       "verified": true,
       "quoteSource": "西交利物浦大学官网第五届大赛页 https://www.xjtlu.edu.cn/en/study/departments/entrepreneurship-and-enterprise-hub/dream-chasers/2025-2026-2 正文（主题方向、初赛截止2027年1月24日23:59 UTC+8、英文PPT要求逐字核对）；至少2名学生组队取自西交利物浦大学经PR Newswire发布的征集稿 https://www.prnewswire.com/apac/news-releases/call-for-entries-for-the-5th-xjtlu-global-dream-chasers-entrepreneurial-competition-302956625.html",
       "rules": "第五届西交利物浦大学全球“梦想家”创业大赛\n参赛对象：全球学生团队，至少2名学生组队，项目不限领域。\n参考主题：绿色与智能科技（可持续科技、智慧城市、人工智能与机器人等）、健康生活与文化科技（医疗科技、教育科技、食品科技、创意文化等）、金融与商业创新（金融科技、电商创新、社会影响、未来工作等）。\n赛道：早期创意赛道、成熟商业项目赛道、企业赛道。\n提交要求：初赛提交10—12页英文项目PPT（含封面），包括问题/机会、解决方案、市场机会、商业模式与团队结构。\n报名方式：通过官网大赛页的报名网站注册并提交PPT。\n初赛报名及提交截止：2027年1月24日23:59（UTC+8）；初赛结果2027年3月5日，决赛提交截止2027年3月26日，决赛2027年4月9日。"
+    },
+    {
+      "name": "TRAE AI 全国大学生创造力大赛",
+      "edition": "2026年（首届）",
+      "organizer": "TRAE（豆包旗下AI开发产品），北京市朝阳区人力资源和社会保障局指导",
+      "deadlineText": "报名及作品提交：2026年11月18日—12月25日（作品提交截止12月25日）",
+      "deadlineAt": "2026-12-25T23:59:00+08:00",
+      "url": "https://www.trae.cn/ai-creativity",
+      "checkedAt": "2026-12-18T08:35:00+08:00",
+      "demo": false,
+      "verified": true,
+      "quoteSource": "大赛官网 trae.cn/ai-creativity 赛事日程（报名/提交2026.11.18–12.25、12.25截止）；参赛对象与个人参赛取自天津科技大学就业网转发北京市朝阳区人力资源和社会保障局报名启动通知正文 https://jy.tust.edu.cn/correcruit/content/id/47260.html",
+      "rules": "TRAE AI 全国大学生创造力大赛\n参赛对象：全国全日制高校在校生，不限专业、不限年级，不设AI基础门槛，个人即可参赛。\n赛道：学习科研、校园生活、社会公益、AI硬件四条赛道，每人可多选。\n报名方式：官网扫码入官方报名群视为报名成功，通过学生认证后获2000积分Token补贴。\n报名及作品提交：2026年11月18日至12月25日，作品提交截止12月25日；评审12月25日至2027年1月8日，决赛现场路演2027年1月中旬。"
+    },
+    {
+      "name": "全国大学生英语竞赛（NECCS）",
+      "edition": "第二十九届（2027年）",
+      "organizer": "全国高等师范院校外语教学与研究协作组主办，全国大学生英语竞赛组织委员会承办",
+      "deadlineText": "报名时间：2026年12月16日—2027年3月15日（各校报名节点以本校通知为准）",
+      "deadlineAt": "2027-03-15T23:59:00+08:00",
+      "url": "https://www.saikr.com/neccs/2027",
+      "checkedAt": "2026-12-18T08:35:00+08:00",
+      "demo": false,
+      "verified": false,
+      "quoteSource": "东南大学2026-12-16报名通知正文（报名2026年12月16日—2027年3月15日、初赛2027年4月18日、官网报名网址saikr.com/neccs/2027）https://seugs.seu.edu.cn/2026/1216/c26671a594537/page.htm ；A/B/C/D类别与主办单位取自公开转载的组委会通知，未逐字核对全国组委会原件，故标待核实",
+      "rules": "第二十九届全国大学生英语竞赛（NECCS）\n参赛对象：全体在校大学生，分A、B、C、D四个类别：A类研究生，B类英语专业本、专科学生，C类非英语专业本科生，D类体育类和艺术类本科生和非英语专业高职高专类学生；个人参赛、自愿报名。\n报名方式：通过全国竞赛官网报名网址 www.saikr.com/neccs/2027 报名缴费，多数高校由学校统一组织，各校截止节点以本校通知为准。\n报名时间：2026年12月16日至2027年3月15日；初赛2027年4月18日9:00—11:00，决赛2027年5月16日9:00—11:00。"
+    },
+    {
+      "name": "首届“飞兔兔杯”多彩青春AI短剧创作扶持计划",
+      "edition": "首届（2026—2027）",
+      "organizer": "中国青年报社、共青团中央网络影视中心、广西出版传媒集团有限公司、共青团广西壮族自治区委员会联合主办",
+      "deadlineText": "作品征集截至：2027年1月31日",
+      "deadlineAt": "2027-01-31T23:59:00+08:00",
+      "url": "https://ss.feitoto.com",
+      "checkedAt": "2026-12-19T08:35:00+08:00",
+      "demo": false,
+      "verified": false,
+      "quoteSource": "官方赛事平台 ss.feitoto.com 首页（赛事名称、进行中、报名截止2027-01-31）；参赛对象与团队人数取自公开转载的征集公告正文 https://www.aitop100.cn/infomation/details/35141.html ，未逐字核对主办方原件，故标待核实",
+      "rules": "首届“飞兔兔杯”青春上善好活法——多彩青春AI短剧创作扶持计划\n参赛对象：面向全社会开放，分高校学生创作组与社会成人组；个人创作者须45岁以内，团队平均年龄45岁以内、每队不超过6人，可另配1名指导人员。\n作品要求：完整AI短剧，学生组整部约20分钟，单集不少于1分钟，MP4格式；核心创作环节须运用AI生成技术。\n投稿方式：登录官方网站 ss.feitoto.com 提交，或通过中国青年报客户端搜索“飞兔兔杯”进入活动专题提交。\n作品征集截至2027年1月31日。"
+    },
+    {
+      "name": "iF DESIGN STUDENT AWARD（iF设计学生奖）",
+      "edition": "2027",
+      "organizer": "iF International Forum Design GmbH",
+      "deadlineText": "作品提交截止：2027年2月3日",
+      "deadlineAt": "2027-02-03T23:59:00+08:00",
+      "url": "https://ifdesign.com/en/terms-of-participation-if-design-student-award-2027",
+      "checkedAt": "2026-12-19T08:35:00+08:00",
+      "demo": false,
+      "verified": true,
+      "quoteSource": "iF官网参赛条款页 ifdesign.com（参赛对象、团队最多4人、提交截止2027年2月3日、免费报名）",
+      "rules": "iF DESIGN STUDENT AWARD 2027\n参赛对象：设计相关专业在校学生及毕业2年内的毕业生，须年满18岁；概念作品提交时不超过2年。\n参赛形式：个人或团队均可，团队最多4人；报名免费。\n作品要求：1—2张作品图片，加1页A1横版展示海报PDF；作品说明须用英文（不超过650字符），并上传学生证或毕业证扫描件。\n提交截止：2027年2月3日。"
     }
   ]
 }
