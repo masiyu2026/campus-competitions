@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T08:26:27+08:00",
+  "generatedAt": "2026-12-24T08:35:00+08:00",
   "note": "GitHub Actions 自动抓取；提取不到/正文为PDF/来源冲突 → verified:false（待核实）；无官方链接不入库；抓取失败保留旧记录。",
   "records": [
     {
@@ -651,6 +651,45 @@
       "verified": true,
       "quoteSource": "COMAP官方规则页正文核对报名截止、参赛对象与每队人数",
       "rules": "MCM/ICM美国大学生数学建模竞赛\n参赛对象：本科生及以下在校生（官方亦开放高中生），不限专业。\n参赛形式：每队1—3人、同校组队，须有指导教师代为注册；报名费100美元/队。\n时间：报名截止2027年1月28日15:00 EST（北京时间1月29日04:00前）；竞赛2027年1月28日17:00 EST—2月1日20:00 EST，论文提交截止2月1日21:00 EST。"
+    },
+    {
+      "name": "魔搭AI公开赛2027（AI Hackathon Tour 2027）",
+      "edition": "2027",
+      "organizer": "魔搭社区（ModelScope）联合 DCAI@PKU、OpenBMB、SGLang、vLLM 等开源社区与实验室",
+      "deadlineText": "报名截止：2027年1月10日18:00（北京时间，滚动初筛）",
+      "deadlineAt": "2027-01-10T18:00:00+08:00",
+      "url": "https://modelscope.cn/active/AIHT2027",
+      "checkedAt": "2026-12-24T08:35:00+08:00",
+      "demo": false,
+      "verified": true,
+      "quoteSource": "魔搭社区官方赛事页正文核对报名截止、参赛对象与每队人数",
+      "rules": "魔搭AI公开赛2027（AI Hackathon Tour 2027）\n参赛对象：向全球高校与科研院所学生、初创团队、一线工程师及独立开发者开放，不限学历、资历与所在机构。\n参赛形式：1—3人成队，也可1人独立参赛；围绕八大方向课题交付可运行、可复现的开源作品，同步发布至魔搭社区与GitHub。\n时间：报名即日起至2027年1月10日18:00（北京时间），滚动初筛；初筛通过后至2027年3月上旬立项与实战。"
+    },
+    {
+      "name": "DBEW Award 2027（Design Beyond East and West，东西方设计奖）",
+      "edition": "第二届（2027）",
+      "organizer": "韩国国民大学（Kookmin University）与意大利ADI设计博物馆（ADI Design Museum）联合主办",
+      "deadlineText": "投稿截止：2027年2月14日23:59（韩国时间KST，北京时间22:59，不延期）",
+      "deadlineAt": "2027-02-14T22:59:00+08:00",
+      "url": "https://www.dbewaward.com",
+      "checkedAt": "2026-12-24T08:35:00+08:00",
+      "demo": false,
+      "verified": true,
+      "quoteSource": "DBEW Award官方网站正文核对投稿截止、参赛对象与团队人数",
+      "rules": "DBEW Award 2027（Design Beyond East and West）\n参赛对象：全球设计相关专业本科生、研究生（含休学生），以及2026年12月1日时毕业2年以内的毕业生。\n参赛形式：个人或最多4名学生组队，每件作品须填写至少1名指导教育者；方向含空间与建筑、视觉与传达、产品与服务、工艺与时尚、AI与未来设计。\n时间与费用：投稿2026年12月1日—2027年2月14日23:59（韩国时间KST，北京时间22:59），不延期；每件作品30美元，提交后按发票付款。"
+    },
+    {
+      "name": "ISARCH Award 2027（国际设计奖·学生组）",
+      "edition": "2027",
+      "organizer": "ISARCH International Organization / ISARCH Team",
+      "deadlineText": "报名截止：2027年7月4日23:59 EST（官网原文时区；早鸟价至2027年1月31日）",
+      "deadlineAt": "2027-07-05T12:59:00+08:00",
+      "url": "https://isarch.org/award/",
+      "checkedAt": "2026-12-24T08:35:00+08:00",
+      "demo": false,
+      "verified": true,
+      "quoteSource": "ISARCH官方赛事页正文核对报名截止、参赛对象与个人/团队形式",
+      "rules": "ISARCH Award 2027\n参赛对象：全球16岁以上均可参加，设专业组与学生组；设计相关专业在校学生及毕业2年以内的毕业生可参加学生组。\n参赛形式：个人或团队均可（官网未公布团队人数上限），可提交多件作品；领域含建筑、产品、平面、数字、时尚与艺术，作品须为5年以内。\n时间与费用：报名2026年12月20日—2027年7月4日23:59 EST（官网原文时区，7月美国东部为夏令时，请提前完成勿卡点）；学生早鸟价90美元（至2027年1月31日），其后分档上涨。"
     }
   ]
 }
