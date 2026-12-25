@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T08:27:17+08:00",
+  "generatedAt": "2026-12-25T08:32:00+08:00",
   "note": "GitHub Actions 自动抓取；提取不到/正文为PDF/来源冲突 → verified:false（待核实）；无官方链接不入库；抓取失败保留旧记录。",
   "records": [
     {
@@ -690,6 +690,45 @@
       "verified": true,
       "quoteSource": "ISARCH官方赛事页正文核对报名截止、参赛对象与个人/团队形式",
       "rules": "ISARCH Award 2027\n参赛对象：全球16岁以上均可参加，设专业组与学生组；设计相关专业在校学生及毕业2年以内的毕业生可参加学生组。\n参赛形式：个人或团队均可（官网未公布团队人数上限），可提交多件作品；领域含建筑、产品、平面、数字、时尚与艺术，作品须为5年以内。\n时间与费用：报名2026年12月20日—2027年7月4日23:59 EST（官网原文时区，7月美国东部为夏令时，请提前完成勿卡点）；学生早鸟价90美元（至2027年1月31日），其后分档上涨。"
+    },
+    {
+      "name": "Core77 Design Awards（Core77设计奖·学生组）",
+      "edition": "2027",
+      "organizer": "Core77",
+      "deadlineText": "最终截止：2027年4月2日23:59（美东时间，北京时间4月3日11:59）；早鸟价截止2027年1月29日23:59美东时间",
+      "deadlineAt": "2027-04-03T11:59:00+08:00",
+      "url": "https://designawards.core77.com/rules",
+      "checkedAt": "2026-12-25T08:32:00+08:00",
+      "demo": false,
+      "verified": true,
+      "quoteSource": "Core77 Design Awards官网规则页与价格页正文（2026年12月22日开放、学生资格、最终截止与学生组费用逐字核对）",
+      "rules": "2027 Core77 Design Awards（学生组）\n参赛对象：全球专业人士与学生均可参加；以学生身份参赛者，须在2026年1月1日至2027年4月2日期间在读并参与课程，学生作品须在此期间完成或展示。\n组队方式：个人或团队均可，官网规则未写团队人数上限；可投多个类别，每件作品单独报名缴费。\n赛道：20个设计类别，含视觉传达、交互、产品、服务、思辨设计等，学生与专业组分开评审。\n报名方式：仅通过官网 designawards.core77.com 在线提交，作品说明须为英文。\n费用：学生组早鸟70美元（至2027年1月29日23:59美东时间）、常规85美元（至3月5日）、最终110美元。\n最终截止：2027年4月2日23:59美东时间（北京时间4月3日11:59），逾期不受理。"
+    },
+    {
+      "name": "Young Ones Student Awards（Young Ones学生奖）",
+      "edition": "2027",
+      "organizer": "The One Club for Creativity",
+      "deadlineText": "最终截止：2027年3月19日（官网未写具体时刻与时区）；常规截止2027年3月12日",
+      "deadlineAt": "2027-03-19T23:59:00+08:00",
+      "url": "https://youngones.org/about-young-ones/",
+      "checkedAt": "2026-12-25T08:32:00+08:00",
+      "demo": false,
+      "verified": true,
+      "quoteSource": "Young Ones官网How-To & FAQ页正文（截止日期、参赛资格、组队人数与费用逐字核对；官网未写截止时刻与时区）",
+      "rules": "Young Ones Student Awards 2027\n参赛对象：18岁以上、目前在读本科/研究生或作品集课程的学生（博士生不可参加）；2026年3月18日之后毕业的应届毕业生也可参加；既往专业经验须少于2年。\n赛道：含One Show、ADC、TDC与Portfolio四项学生竞赛，覆盖广告、设计与字体排印。\n组队方式：可组队，团队人数不限（Client Pitch竞赛呈现团队不超过4人）；成员可来自不同学校。\n报名方式：仅通过官网 youngones.org 在线提交，全部为数字材料。\nAI规则：生成式AI产出须经有意义的转化，并在提交时注明所用工具与用法。\n费用：常规截止2027年3月12日55美元，最终截止2027年3月19日65美元（3月19日后提交75美元）；官网未写截止具体时刻与时区，请提前提交。"
+    },
+    {
+      "name": "ACM SIGGRAPH SpaceTime学生海报竞赛",
+      "edition": "2027",
+      "organizer": "ACM SIGGRAPH Education Committee",
+      "deadlineText": "投稿截止：2027年5月1日（官网未写具体时刻与时区）",
+      "deadlineAt": "2027-05-01T23:59:00+08:00",
+      "url": "https://education.siggraph.org/wp/call/spacetime-2027-call/",
+      "checkedAt": "2026-12-25T08:32:00+08:00",
+      "demo": false,
+      "verified": true,
+      "quoteSource": "ACM SIGGRAPH Education Community官网SpaceTime 2027征稿页正文（主题、每人限投1件、文件规格与2027年5月1日截止逐字核对），参赛对象另见ACM SIGGRAPH官方博客2026年12月17日公告（高中或大学在读学生）",
+      "rules": "SpaceTime 2027学生海报竞赛\n参赛对象：高中或大学在读学生均可参加（ACM SIGGRAPH官方博客公告）。\n组队方式：个人参赛，每名学生限投1件，投多件将被取消资格。\n主题：为SIGGRAPH 2027设计海报，主题“Reimagining”，海报须直接提及SIGGRAPH并包含“SIGGRAPH”字样和/或标志。\n提交内容：最终海报1张+创作过程拼合图1张（过程草图/截图/AI提示词），另附200词以内艺术家说明与技术说明，并上传签署的FERPA表格。\nAI规则：允许使用生成式AI（非必需），但须在过程图与技术说明中完整记录工具、提示词与修改过程，不得直接复制AI产出冒充原创。\n文件规格：A3竖版3508×4961像素、300ppi、RGB、JPG/JPEG，每张不超过4MB。\n投稿截止：2027年5月1日（官网未写具体时刻与时区，请提前提交）。"
     }
   ]
 }
